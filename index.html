@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DNA QUEST – Truy Tìm Mật Mã Sự Sống</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-navy: #071C32;
+      --bg-ocean: #0B3558;
+      --accent-teal: #00D4C7;
+      --accent-cyan: #56CCF2;
+      --text-light: #F5FAFF;
+      --accent-gold: #FFD166;
+      --base-a: #FF9F1C; /* Vàng cam */
+      --base-t: #2EC4B6; /* Xanh lá ngọc/lục */
+      --base-g: #3A86FF; /* Xanh dương */
+      --base-c: #9B5DE5; /* Tím */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--text-light);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Nền lưới phòng thí nghiệm khoa học */
+    .sci-fi-grid {
+      background-image: 
+        linear-gradient(to right, rgba(86, 204, 242, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(86, 204, 242, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Bảng điều khiển kính trong suốt */
+    .glass-panel {
+      background: rgba(11, 53, 88, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(86, 204, 242, 0.28);
+      box-shadow: 0 8px 32px rgba(2, 12, 24, 0.55);
+    }
+
+    .glass-panel-glow {
+      background: rgba(11, 53, 88, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 212, 199, 0.5);
+      box-shadow: 0 0 24px rgba(0, 212, 199, 0.18), inset 0 0 12px rgba(86, 204, 242, 0.1);
+    }
+
+    /* Nút bấm công nghệ cao */
+    .btn-sci {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-sci:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 212, 199, 0.35);
+    }
+    .btn-sci:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-sci:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Quy ước màu Base thống nhất */
+    .base-badge-A {
+      background: linear-gradient(135deg, #FF9F1C, #E07A00);
+      color: #071C32;
+      border: 2px solid #FFD166;
+    }
+    .base-badge-T {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #F5FAFF;
+      border: 2px solid #6EE7B7;
+    }
+    .base-badge-G {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #F5FAFF;
+      border: 2px solid #93C5FD;
+    }
+    .base-badge-C {
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      color: #F5FAFF;
+      border: 2px solid #DDD6FE;
+    }
+
+    /* Thẻ lật Sổ tay */
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Chuyển động */
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 212, 199, 0.5)); }
+      50% { filter: drop-shadow(0 0 18px rgba(0, 212, 199, 0.9)); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* In ấn chứng nhận */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-certificate-area, #print-certificate-area * {
+        visibility: visible;
+      }
+      #print-certificate-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 20px;
+        background: #071C32 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #071C32;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E4E79;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00D4C7;
+    }
+  </style>
+</head>
+<body class="sci-fi-grid selection:bg-[#00D4C7] selection:text-[#071C32]">
+
+  <!-- Canvas nền hạt phân tử & DNA động -->
+  <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+
+  <!-- Thanh điều hướng trên cùng (Luôn hiển thị khi vào game) -->
+  <header id="top-hud" class="hidden sticky top-0 z-40 glass-panel border-b border-[#56CCF2]/30 px-3 py-2.5 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Thông tin nhà nghiên cứu -->
+      <div class="flex items-center gap-3">
+        <button onclick="app.navigate('map')" class="flex items-center gap-2 bg-[#071C32]/80 hover:bg-[#00D4C7]/20 border border-[#00D4C7]/40 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-[#00D4C7] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span class="hidden sm:inline">Bản đồ</span>
+        </button>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#00D4C7] animate-ping"></span>
+            <span id="hud-name" class="font-bold text-sm sm:text-base text-[#F5FAFF] truncate max-w-[140px] sm:max-w-[220px]">Nhà nghiên cứu</span>
+            <span id="hud-class" class="text-xs px-2 py-0.5 rounded-md bg-[#56CCF2]/20 text-[#56CCF2] font-semibold">Lớp 9</span>
+          </div>
+          <div class="text-[11px] text-[#56CCF2]/80 flex items-center gap-2">
+            <span>Trạm: <strong id="hud-stations" class="text-white">0/5</strong></span>
+            <span>•</span>
+            <span>Nhiệm vụ: <strong id="hud-tasks" class="text-white">0/20</strong></span>
+            <span>•</span>
+            <span id="hud-timer" class="font-mono-code text-[#FFD166]">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chỉ số XP, Huy hiệu & Công cụ -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Điểm XP -->
+        <div class="bg-[#071C32]/90 border border-[#FFD166]/40 px-3 py-1 rounded-xl flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#FFD166]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span id="hud-xp" class="font-mono-code font-extrabold text-sm sm:text-base text-[#FFD166]">0</span>
+          <span class="text-xs text-[#FFD166]/70">/100 XP</span>
+        </div>
+
+        <!-- Nút Sổ tay -->
+        <button onclick="app.openModal('notebook-modal')" title="Sổ tay nhà nghiên cứu" class="p-2 rounded-xl bg-[#0B3558] hover:bg-[#00D4C7]/25 border border-[#56CCF2]/40 text-[#56CCF2] transition flex items-center gap-1 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden md:inline">Sổ tay</span>
+        </button>
+
+        <!-- Nút Tạm dừng / Cài đặt -->
+        <button onclick="app.openModal('pause-modal')" title="Tạm dừng & Tùy chọn" class="p-2 rounded-xl bg-[#0B3558] hover:bg-[#00D4C7]/25 border border-[#56CCF2]/40 text-[#F5FAFF] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vùng nội dung chính -->
+  <main id="app-container" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-[calc(100vh-64px)] flex flex-col justify-center">
+    <!-- Nội dung màn hình được render động bằng JS -->
+  </main>
+
+  <!-- Hệ thống thông báo Toast / Message Box thay thế hoàn toàn alert() -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL: XÁC NHẬN HÀNH ĐỘNG (Thay thế confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-[#071C32]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel-glow rounded-2xl max-w-md w-full p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-[#FFD166]/20 border border-[#FFD166] text-[#FFD166] flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 id="confirm-title" class="text-xl font-bold text-white mb-2">Xác nhận thao tác</h3>
+      <p id="confirm-msg" class="text-sm text-[#56CCF2] mb-6">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-cancel-btn" class="px-5 py-2.5 rounded-xl bg-[#0B3558] hover:bg-[#134e7e] text-white font-semibold text-sm transition">Hủy bỏ</button>
+        <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HƯỚNG DẪN CHƠI -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-[#071C32]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel-glow rounded-2xl max-w-2xl w-full p-6 my-8 relative">
+      <button onclick="app.closeModal('guide-modal')" class="absolute top-4 right-4 p-2 rounded-lg bg-[#071C32] text-[#56CCF2] hover:text-white">✕</button>
+      <h2 class="text-2xl font-extrabold text-[#00D4C7] mb-1">HƯỚNG DẪN NHÀ NGHIÊN CỨU</h2>
+      <p class="text-xs text-[#56CCF2] mb-4">Chủ đề STEM: Giải mã bí ẩn di truyền – Khám phá số, kiến tạo DNA xanh</p>
+      
+      <div class="space-y-3 text-sm text-[#F5FAFF]/90 max-h-[65vh] overflow-y-auto pr-2">
+        <div class="p-3.5 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <h4 class="font-bold text-[#FFD166] mb-1">1. Nhiệm vụ của em</h4>
+          <p>Bảo tàng Di truyền gặp sự cố làm thất lạc 5 mảnh mật mã DNA. Em cần vượt qua <strong>5 trạm thử thách (20 nhiệm vụ)</strong> để thu thập đủ 5 huy hiệu và khôi phục mô hình DNA xoắn kép.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <h4 class="font-bold text-[#00D4C7] mb-1">2. Quy tắc tính điểm XP & Tiến độ</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Trả lời đúng <strong>ngay lần đầu tiên</strong>: nhận <strong>+5 XP</strong> (tối đa 100 XP).</li>
+            <li>Nếu trả lời sai: <strong>không bị trừ điểm</strong>, hệ thống đưa ra gợi ý để em sửa sai. Hoàn thành sau khi sửa vẫn được tính tiến độ và mở khóa trạm tiếp theo.</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <h4 class="font-bold text-[#56CCF2] mb-1">3. Quy ước màu Nucleotide chuẩn</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+            <div class="base-badge-A px-3 py-1.5 rounded-lg font-bold text-center text-xs">A – Adenine</div>
+            <div class="base-badge-T px-3 py-1.5 rounded-lg font-bold text-center text-xs">T – Thymine</div>
+            <div class="base-badge-G px-3 py-1.5 rounded-lg font-bold text-center text-xs">G – Guanine</div>
+            <div class="base-badge-C px-3 py-1.5 rounded-lg font-bold text-center text-xs">C – Cytosine</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <h4 class="font-bold text-[#FFD166] mb-1">4. Ghi nhớ lâu dài & Chứng nhận</h4>
+          <p>Sử dụng <strong>Sổ tay nhà nghiên cứu</strong>, chế độ <strong>Luyện tập câu sai</strong>, <strong>Ôn tập ngắt quãng (1-3-7 ngày)</strong> và <strong>Mật mã ngẫu nhiên</strong>. Hoàn thành 5 trạm để tải Giấy chứng nhận có tên em!</p>
+        </div>
+      </div>
+      <div class="mt-5 text-right">
+        <button onclick="app.closeModal('guide-modal')" class="btn-sci px-6 py-2.5 rounded-xl bg-[#00D4C7] text-[#071C32] font-bold text-sm">Đã hiểu, sẵn sàng!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SỔ TAY KIẾN THỨC DNA (8 thẻ lật) -->
+  <div id="notebook-modal" class="hidden fixed inset-0 z-50 bg-[#071C32]/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-panel-glow rounded-2xl max-w-5xl w-full p-5 sm:p-6 my-auto relative">
+      <div class="flex items-center justify-between border-b border-[#56CCF2]/30 pb-3 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#00D4C7] flex items-center gap-2">
+            <span>📘 SỔ TAY NHÀ NGHIÊN CỨU DNA</span>
+          </h2>
+          <p class="text-xs text-[#56CCF2]">Chạm vào từng thẻ để lật xem kiến thức trọng tâm và tự đánh giá mức độ ghi nhớ</p>
+        </div>
+        <button onclick="app.closeModal('notebook-modal')" class="p-2 rounded-xl bg-[#071C32] text-[#56CCF2] hover:text-white font-bold">✕ Đóng</button>
+      </div>
+      <div id="notebook-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-h-[68vh] overflow-y-auto pr-1">
+        <!-- Render 8 thẻ kiến thức -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TẠM DỪNG & CÀI ĐẶT -->
+  <div id="pause-modal" class="hidden fixed inset-0 z-50 bg-[#071C32]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel-glow rounded-2xl max-w-md w-full p-6">
+      <h3 class="text-xl font-extrabold text-[#00D4C7] mb-1">TRẠM ĐIỀU KHIỂN HỆ THỐNG</h3>
+      <p class="text-xs text-[#56CCF2] mb-5">Trò chơi đang tạm dừng. Tiến độ của em được lưu tự động trên trình duyệt này.</p>
+      
+      <div class="space-y-3 mb-6">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <span class="text-sm font-semibold">Âm thanh phòng thí nghiệm</span>
+          <button id="modal-sound-toggle" onclick="app.toggleSound()" class="px-3 py-1.5 rounded-lg bg-[#00D4C7] text-[#071C32] font-bold text-xs">Đang BẬT</button>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#071C32]/70 border border-[#56CCF2]/20">
+          <span class="text-sm font-semibold">Hiệu ứng chuyển động</span>
+          <button id="modal-motion-toggle" onclick="app.toggleMotion()" class="px-3 py-1.5 rounded-lg bg-[#56CCF2] text-[#071C32] font-bold text-xs">Đầy đủ</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button onclick="app.closeModal('pause-modal')" class="btn-sci w-full py-3 rounded-xl bg-[#00D4C7] text-[#071C32] font-extrabold text-sm">▶ TIẾP TỤC NHIỆM VỤ</button>
+        <button onclick="app.closeModal('pause-modal'); app.navigate('map')" class="btn-sci w-full py-2.5 rounded-xl bg-[#0B3558] border border-[#56CCF2]/40 text-white font-semibold text-sm">🗺️ VỀ BẢN ĐỒ HÀNH TRÌNH</button>
+        <button onclick="app.closeModal('pause-modal'); app.navigate('home')" class="btn-sci w-full py-2.5 rounded-xl bg-[#071C32] border border-[#56CCF2]/30 text-[#56CCF2] font-semibold text-sm">🏠 MÀN HÌNH KHỞI ĐỘNG</button>
+        <button onclick="app.confirmResetData()" class="w-full py-2 rounded-xl text-red-400 hover:bg-red-500/10 text-xs font-semibold mt-2 transition">🗑️ Xóa dữ liệu & Chơi lại từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHỨNG NHẬN HOÀN THÀNH -->
+  <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-[#071C32]/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-panel-glow rounded-2xl max-w-4xl w-full p-4 sm:p-6 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 class="text-lg sm:text-xl font-extrabold text-[#FFD166]">🏅 CHỨNG NHẬN NHÀ NGHIÊN CỨU DNA</h3>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="app.downloadCertificatePNG()" class="btn-sci px-4 py-2 rounded-xl bg-[#00D4C7] text-[#071C32] font-bold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>⬇️ Tải ảnh PNG</span>
+          </button>
+          <button onclick="window.print()" class="btn-sci px-4 py-2 rounded-xl bg-[#FFD166] text-[#071C32] font-bold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🖨️ In / Lưu PDF</span>
+          </button>
+          <button onclick="app.closeModal('certificate-modal')" class="px-3 py-2 rounded-xl bg-[#071C32] text-[#56CCF2] hover:text-white font-bold text-xs sm:text-sm">✕</button>
+        </div>
+      </div>
+
+      <!-- Khung chứng nhận hiển thị & in -->
+      <div id="print-certificate-area" class="relative rounded-2xl overflow-hidden border-4 border-[#FFD166] bg-gradient-to-br from-[#071C32] via-[#0B3558] to-[#071C32] p-6 sm:p-10 text-center shadow-2xl">
+        <!-- Viền trang trí góc -->
+        <div class="absolute inset-2 border border-[#00D4C7]/40 rounded-xl pointer-events-none"></div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center justify-center gap-3 mb-2">
+            <span class="px-3 py-1 rounded-full bg-[#00D4C7]/20 border border-[#00D4C7] text-[#00D4C7] text-xs font-bold tracking-wider uppercase">STEM LAB • KHOA HỌC TỰ NHIÊN 9</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-[#FFD166] tracking-wide mt-2">GIẤY CHỨNG NHẬN HOÀN THÀNH</h1>
+          <p class="text-sm sm:text-base font-bold text-[#56CCF2] tracking-widest uppercase mt-1">DNA QUEST – TRUY TÌM MẬT MÃ SỰ SỐNG</p>
+          
+          <p class="text-xs sm:text-sm text-[#F5FAFF]/80 mt-5">Trân trọng chứng nhận nhà nghiên cứu trẻ:</p>
+          <div id="cert-student-name" class="text-2xl sm:text-4xl font-extrabold text-white my-2 border-b-2 border-[#FFD166]/60 inline-block px-8 pb-1">Học sinh</div>
+          <div id="cert-student-class" class="text-sm sm:text-base font-semibold text-[#00D4C7] mb-4">Lớp: 9</div>
+
+          <p class="text-xs sm:text-sm text-[#F5FAFF]/90 max-w-2xl mx-auto leading-relaxed">
+            Đã xuất sắc hoàn thành hành trình khám phá, củng cố và vận dụng kiến thức về cấu trúc, nguyên tắc bổ sung và giải mã thông tin di truyền của phân tử DNA tại Bảo tàng Di truyền.
+          </p>
+
+          <!-- Thông số thực tế -->
+          <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto my-6 bg-[#071C32]/80 border border-[#56CCF2]/30 rounded-xl p-4">
+            <div>
+              <div class="text-[11px] text-[#56CCF2] uppercase">Điểm thành tích</div>
+              <div id="cert-xp" class="text-lg sm:text-2xl font-extrabold text-[#FFD166] font-mono-code">0 / 100 XP</div>
+            </div>
+            <div class="border-x border-[#56CCF2]/20">
+              <div class="text-[11px] text-[#56CCF2] uppercase">Trạm vượt qua</div>
+              <div id="cert-stations" class="text-lg sm:text-2xl font-extrabold text-[#00D4C7]">5 / 5 Trạm</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-[#56CCF2] uppercase">Danh hiệu</div>
+              <div id="cert-rank" class="text-xs sm:text-sm font-extrabold text-white mt-1">Chuyên gia DNA</div>
+            </div>
+          </div>
+
+          <!-- Footer chứng nhận -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#56CCF2]/20 text-xs sm:text-sm">
+            <div class="text-left">
+              <div class="font-bold text-[#FFD166]">TRƯỜNG THCS LAI UYÊN</div>
+              <div class="text-[#56CCF2]">Chủ đề STEM: Kiến tạo DNA xanh</div>
+            </div>
+            <!-- Huy hiệu trung tâm SVG -->
+            <div class="w-14 h-14 rounded-full bg-[#FFD166]/20 border-2 border-[#FFD166] flex items-center justify-center text-[#FFD166]">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            </div>
+            <div class="text-right">
+              <div id="cert-date" class="text-[#56CCF2] text-xs mb-0.5">Ngày hoàn thành: --/--/----</div>
+              <div class="font-bold text-white">GV thiết kế: Nguyễn Thị Hằng</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas ẩn dùng để xuất Chứng nhận ra file PNG chất lượng cao -->
+  <canvas id="cert-export-canvas" width="1200" height="850" class="hidden"></canvas>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. NGÂN HÀNG DỮ LIỆU KHOA HỌC & CẤU HÌNH 5 TRẠM - 20 NHIỆM VỤ
+     * Giáo viên có thể dễ dàng chỉnh sửa hoặc bổ sung câu hỏi tại đây.
+     * =========================================================================
+     */
+    const GAME_DATA = {
+      stations: [
+        {
+          id: 1,
+          title: "Mảnh ghép sự sống",
+          badge: "Nhà nghiên cứu trẻ",
+          badgeIcon: "microscope",
+          location: "Phòng nghiên cứu đơn phân",
+          story: "Những thành phần cấu tạo DNA đang bị xáo trộn. Hãy tìm đúng các mảnh ghép để khôi phục đơn phân của sự sống!",
+          cipherFragment: "MẢNH MẬT MÃ #1: ĐƠN PHÂN NUCLEOTIDE"
+        },
+        {
+          id: 2,
+          title: "Cặp đôi hoàn hảo",
+          badge: "Chuyên gia giải mã",
+          badgeIcon: "puzzle",
+          location: "Phòng khôi phục trình tự di truyền",
+          story: "Một phần thông tin di truyền đã bị thất lạc. Hãy vận dụng nguyên tắc bổ sung để khôi phục mạch DNA!",
+          cipherFragment: "MẢNH MẬT MÃ #2: NGUYÊN TẮC BỔ SUNG A-T, G-C"
+        },
+        {
+          id: 3,
+          title: "Bí ẩn xoắn kép",
+          badge: "Kiến trúc sư DNA",
+          badgeIcon: "dna",
+          location: "Phòng triển lãm cấu trúc phân tử",
+          story: "Cánh cửa kho lưu trữ cấu trúc DNA đã mở. Hãy khám phá kiến trúc đặc biệt của phân tử mang thông tin di truyền!",
+          cipherFragment: "MẢNH MẬT MÃ #3: CẤU TRÚC XOẮN KÉP NGƯỢC CHIỀU"
+        },
+        {
+          id: 4,
+          title: "Giải mã con số",
+          badge: "Nhà toán học DNA",
+          badgeIcon: "calculator",
+          location: "Trung tâm phân tích dữ liệu di truyền",
+          story: "Hệ thống tính toán của bảo tàng đang bị khóa. Hãy vận dụng kiến thức DNA để giải những mật mã số học!",
+          cipherFragment: "MẢNH MẬT MÃ #4: QUY LUẬT SỐ LƯỢNG BASE"
+        },
+        {
+          id: 5,
+          title: "Giải cứu bảo tàng",
+          badge: "Chuyên gia DNA",
+          badgeIcon: "trophy",
+          location: "Trung tâm kiểm định và điều khiển",
+          story: "Bảo tàng vừa nhận được bản thiết kế DNA do AI tạo ra. Tuy nhiên, một số thông tin chưa chính xác. Hãy trở thành chuyên gia kiểm định, sửa lỗi khoa học và giải mật mã cuối cùng!",
+          cipherFragment: "MẢNH MẬT MÃ #5: KHO DỮ LIỆU SỰ SỐNG"
+        }
+      ],
+      tasks: [
+        // --- TRẠM 1 ---
+        {
+          id: 1, stationId: 1, type: "multi_select_cards",
+          title: "Thử thách 1. Lắp ráp nucleotide",
+          instruction: "Chạm chọn đúng 3 thành phần cấu tạo nên một nucleotide của DNA:",
+          options: [
+            { id: "deoxyribose", label: "Đường deoxyribose", desc: "Đường 5 carbon (C₅H₁₀O₄)" },
+            { id: "phosphate", label: "Nhóm phosphate", desc: "Gốc axit photphoric (H₃PO₄)" },
+            { id: "base", label: "Base nitrogen", desc: "Gồm 1 trong 4 loại A, T, G, C" },
+            { id: "amino", label: "Amino acid", desc: "Đơn phân cấu tạo protein" },
+            { id: "glucose", label: "Đường glucose", desc: "Đường đơn cung cấp năng lượng" }
+          ],
+          correctAnswer: ["deoxyribose", "phosphate", "base"],
+          hint: "Nucleotide của DNA không chứa đơn phân của protein hay đường 6 carbon cung cấp năng lượng.",
+          explanation: "Một nucleotide DNA gồm 3 thành phần: đường deoxyribose, nhóm phosphate và một base nitrogen (nhóm phosphate và base nitrogen cùng liên kết với đường deoxyribose).",
+          visualSuccess: "nucleotide_diagram"
+        },
+        {
+          id: 2, stationId: 1, type: "single_choice",
+          title: "Thử thách 2. Nhận diện thành viên",
+          question: "DNA được cấu tạo từ bốn loại nucleotide nào?",
+          options: [
+            { id: "A", text: "A, U, G, C" },
+            { id: "B", text: "A, T, G, C" },
+            { id: "C", text: "A, T, U, C" },
+            { id: "D", text: "T, U, G, C" }
+          ],
+          correctAnswer: "B",
+          hint: "Trong phân tử DNA không có loại nucleotide Uracil (U) – vốn chỉ có ở RNA.",
+          explanation: "Bốn loại nucleotide của DNA được phân biệt bởi bốn loại base nitrogen là Adenine (A), Thymine (T), Guanine (G) và Cytosine (C)."
+        },
+        {
+          id: 3, stationId: 1, type: "single_choice",
+          title: "Thử thách 3. Tìm điểm khác biệt",
+          question: "Bốn loại nucleotide của DNA khác nhau ở thành phần nào?",
+          options: [
+            { id: "A", text: "Nhóm phosphate" },
+            { id: "B", text: "Đường deoxyribose" },
+            { id: "C", text: "Base nitrogen" },
+            { id: "D", text: "Cả ba thành phần" }
+          ],
+          correctAnswer: "C",
+          hint: "Tên gọi của 4 loại nucleotide (A, T, G, C) được đặt theo tên của thành phần tạo nên sự khác biệt này.",
+          explanation: "Các nucleotide DNA đều có thành phần đường deoxyribose và nhóm phosphate giống nhau, chúng chỉ khác nhau ở loại base nitrogen (A, T, G hoặc C)."
+        },
+        {
+          id: 4, stationId: 1, type: "fill_blank",
+          title: "Thử thách 4. Hoàn thiện hồ sơ",
+          question: "Điền từ khóa khoa học thích hợp vào chỗ trống:",
+          template: "DNA được cấu tạo theo nguyên tắc đa phân, có đơn phân là __________.",
+          acceptedAnswers: ["nucleotide", "nuclêôtit", "nucleotit", "nuclêôtid"],
+          placeholder: "Nhập tên đơn phân của DNA...",
+          hint: "Từ khóa bắt đầu bằng chữ N, gồm 10 chữ cái (tiếng Anh) hoặc 9 chữ cái (phiên âm tiếng Việt).",
+          explanation: "DNA là đại phân tử sinh học được cấu tạo theo nguyên tắc đa phân mà đơn phân là các nucleotide."
+        },
+
+        // --- TRẠM 2 ---
+        {
+          id: 5, stationId: 2, type: "match_pairs",
+          title: "Thử thách 5. Ghép đúng đối tác",
+          instruction: "Chạm chọn một base ở cột trái, sau đó chạm base bổ sung tương ứng ở cột phải:",
+          leftItems: ["A", "G", "T", "C"],
+          rightItems: ["C", "T", "A", "G"],
+          pairs: { "A": "T", "T": "A", "G": "C", "C": "G" },
+          hint: "Nhớ quy tắc: A luôn đi với T, G luôn đi với C.",
+          explanation: "Theo nguyên tắc bổ sung: Adenine (A) liên kết với Thymine (T) và Guanine (G) liên kết với Cytosine (C)."
+        },
+        {
+          id: 6, stationId: 2, type: "build_strand",
+          title: "Thử thách 6. Khôi phục mạch DNA",
+          instruction: "Hoàn thành mạch bổ sung theo chiều 3′ → 5′ bằng cách chọn lần lượt các nucleotide bên dưới:",
+          templateStrand: ["A", "T", "G", "C", "A", "G"],
+          correctAnswer: ["T", "A", "C", "G", "T", "C"],
+          hint: "Đối diện với A đặt T; đối diện với T đặt A; đối diện với G đặt C; đối diện với C đặt G.",
+          explanation: "Từ mạch khuôn 5′ – A T G C A G – 3′, mạch bổ sung theo nguyên tắc bổ sung là 3′ – T A C G T C – 5′.",
+          visualSuccess: "strand_connected"
+        },
+        {
+          id: 7, stationId: 2, type: "single_choice",
+          title: "Thử thách 7. Truy tìm lỗi sai",
+          question: "Hãy chọn cặp base KHÔNG tuân thủ nguyên tắc bổ sung trong phân tử DNA:",
+          options: [
+            { id: "A", text: "A – T", basePair: ["A", "T"] },
+            { id: "B", text: "G – C", basePair: ["G", "C"] },
+            { id: "C", text: "A – G", basePair: ["A", "G"] },
+            { id: "D", text: "C – G", basePair: ["C", "G"] }
+          ],
+          correctAnswer: "C",
+          hint: "Một base kích thước lớn (A hoặc G) luôn liên kết với một base kích thước bé (T hoặc C).",
+          explanation: "A chỉ liên kết bổ sung với T, còn G chỉ liên kết bổ sung với C. Cặp A–G là sai nguyên tắc bổ sung."
+        },
+        {
+          id: 8, stationId: 2, type: "single_choice",
+          title: "Thử thách 8. Kết nối bền vững",
+          question: "Cặp A–T và G–C lần lượt được liên kết bởi bao nhiêu liên kết hydrogen?",
+          options: [
+            { id: "A", text: "2 và 3" },
+            { id: "B", text: "3 và 2" },
+            { id: "C", text: "2 và 2" },
+            { id: "D", text: "3 và 3" }
+          ],
+          correctAnswer: "A",
+          hint: "Cặp G–C bền vững hơn cặp A–T nên có nhiều hơn 1 liên kết hydrogen.",
+          explanation: "Giữa A và T hình thành 2 liên kết hydrogen (A=T), giữa G và C hình thành 3 liên kết hydrogen (G≡C).",
+          visualSuccess: "hydrogen_bonds"
+        },
+
+        // --- TRẠM 3 ---
+        {
+          id: 9, stationId: 3, type: "single_choice",
+          title: "Thử thách 9. Nhận diện kiến trúc",
+          question: "DNA mạch kép có cấu trúc không gian như thế nào?",
+          options: [
+            { id: "A", text: "Một mạch thẳng" },
+            { id: "B", text: "Hai mạch thẳng song song" },
+            { id: "C", text: "Hai mạch xoắn quanh một trục chung" },
+            { id: "D", text: "Ba mạch xoắn quanh một trục chung" }
+          ],
+          correctAnswer: "C",
+          hint: "Mô hình nổi tiếng do Watson và Crick công bố năm 1953 có dạng chuỗi xoắn kép.",
+          explanation: "Phân tử DNA gồm hai mạch polynucleotide xoắn đều quanh một trục tưởng tượng theo chiều từ trái sang phải (xoắn phải).",
+          visualSuccess: "interactive_helix"
+        },
+        {
+          id: 10, stationId: 3, type: "label_diagram",
+          title: "Thử thách 10. Gắn nhãn mô hình",
+          instruction: "Chọn nhãn đúng cho Vị trí [1] (hai dải khung phía ngoài) và Vị trí [2] (các bậc thang phía trong):",
+          labels: [
+            { id: "backbone", text: "Khung đường–phosphate" },
+            { id: "basepairs", text: "Các cặp base nitrogen" }
+          ],
+          correctAnswer: { slot1: "backbone", slot2: "basepairs" },
+          hint: "Các base nitrogen kỵ nước quay vào bên trong để liên kết với nhau tạo thành các bậc thang.",
+          explanation: "Vị trí [1] là khung đường–phosphate nằm phía ngoài tạo bộ khung vững chắc; Vị trí [2] là các cặp base nitrogen hướng vào trong liên kết theo nguyên tắc bổ sung."
+        },
+        {
+          id: 11, stationId: 3, type: "true_false",
+          title: "Thử thách 11. Kiểm tra chiều mạch",
+          statement: "“Hai mạch polynucleotide của DNA có chiều giống nhau.”",
+          question: "Nhận định trên là Đúng hay Sai?",
+          correctAnswer: "false",
+          hint: "Quan sát đầu 5′ và đầu 3′ của hai mạch đối diện nhau trên sơ đồ DNA.",
+          explanation: "Sai. Hai mạch DNA song song nhưng ngược chiều nhau: nếu một mạch có chiều 5′ → 3′ thì mạch bổ sung có chiều 3′ → 5′ khi nhìn theo cùng một hướng.",
+          visualSuccess: "antiparallel_arrows"
+        },
+        {
+          id: 12, stationId: 3, type: "single_choice",
+          title: "Thử thách 12. Nơi cất giữ bí mật",
+          question: "Thông tin di truyền trong DNA được lưu giữ chủ yếu thông qua yếu tố nào?",
+          options: [
+            { id: "A", text: "Màu sắc của các nucleotide" },
+            { id: "B", text: "Trình tự sắp xếp các nucleotide" },
+            { id: "C", text: "Số nhóm phosphate trong mỗi nucleotide" },
+            { id: "D", text: "Hình dạng của đường deoxyribose" }
+          ],
+          correctAnswer: "B",
+          hint: "Tương tự như các chữ cái sắp xếp theo trật tự tạo nên các từ có nghĩa khác nhau.",
+          explanation: "Chính thành phần, số lượng và đặc biệt là trình tự sắp xếp của 4 loại nucleotide (A, T, G, C) tạo nên tính đa dạng và đặc thù của thông tin di truyền."
+        },
+
+        // --- TRẠM 4 ---
+        {
+          id: 13, stationId: 4, type: "numeric_keypad",
+          title: "Thử thách 13. Đếm nucleotide",
+          question: "Một đoạn DNA mạch kép có 12 cặp base. Hỏi đoạn DNA có tổng cộng bao nhiêu nucleotide?",
+          unit: "nucleotide",
+          correctAnswer: 24,
+          hint: "Mỗi cặp base gồm 2 nucleotide nằm trên 2 mạch đối diện.",
+          explanation: "Mỗi cặp base tương ứng với 2 nucleotide. Vậy tổng số nucleotide là: 12 × 2 = 24 (nucleotide)."
+        },
+        {
+          id: 14, stationId: 4, type: "numeric_keypad",
+          title: "Thử thách 14. Tìm số cặp base",
+          question: "Một đoạn DNA mạch kép có tổng cộng 40 nucleotide. Hỏi đoạn DNA có bao nhiêu cặp base?",
+          unit: "cặp base",
+          correctAnswer: 20,
+          hint: "Lấy tổng số nucleotide chia đôi để tìm số cặp.",
+          explanation: "Số cặp base của đoạn DNA là: 40 : 2 = 20 (cặp base)."
+        },
+        {
+          id: 15, stationId: 4, type: "numeric_keypad",
+          title: "Thử thách 15. Tìm người bạn đồng hành",
+          question: "Một đoạn DNA mạch kép có 15 nucleotide loại A. Hỏi có bao nhiêu nucleotide loại T?",
+          unit: "nucleotide loại T",
+          correctAnswer: 15,
+          hint: "Áp dụng hệ quả của nguyên tắc bổ sung: A luôn liên kết với T theo tỉ lệ 1:1.",
+          explanation: "Theo nguyên tắc bổ sung (A liên kết với T), trong phân tử DNA mạch kép ta luôn có số lượng A = T = 15."
+        },
+        {
+          id: 16, stationId: 4, type: "single_choice",
+          title: "Thử thách 16. Mật mã số lượng",
+          question: "Một đoạn DNA mạch kép có 60 nucleotide, trong đó có 20 nucleotide loại A. Hỏi đoạn DNA có bao nhiêu nucleotide loại G?",
+          options: [
+            { id: "A", text: "10" },
+            { id: "B", text: "15" },
+            { id: "C", text: "20" },
+            { id: "D", text: "30" }
+          ],
+          correctAnswer: "A",
+          hint: "Tính tổng A + T trước (vì A = T = 20), sau đó lấy 60 trừ đi tổng A + T để tìm G + C.",
+          explanation: "Bước 1: Theo NTBS, A = T = 20 ⇒ A + T = 40.\nBước 2: G + C = 60 − 40 = 20.\nBước 3: Vì G = C nên G = C = 20 : 2 = 10."
+        },
+
+        // --- TRẠM 5 ---
+        {
+          id: 17, stationId: 5, type: "single_choice",
+          title: "Thử thách 17. Kiểm định bản thiết kế AI",
+          question: "AI đưa ra một bản thiết kế mô hình DNA với bốn đặc điểm sau. Hãy chọn thông tin SAI cần sửa:",
+          options: [
+            { id: "A", text: "Hai mạch ngược chiều nhau" },
+            { id: "B", text: "Các base hướng ra phía ngoài" },
+            { id: "C", text: "A liên kết với T" },
+            { id: "D", text: "G liên kết với C" }
+          ],
+          correctAnswer: "B",
+          hint: "Hãy nhớ lại cấu trúc bậc thang: tay vịn ở ngoài, bậc thang ở trong.",
+          explanation: "Đặc điểm B sai vì trong phân tử DNA, các base nitrogen hướng vào phía trong để liên kết bổ sung với nhau, còn khung đường–phosphate nằm phía ngoài.",
+          visualSuccess: "ai_fix_comparison"
+        },
+        {
+          id: 18, stationId: 5, type: "multi_select_cards",
+          title: "Thử thách 18. Kiến trúc sư xanh",
+          instruction: "Khi chế tạo mô hình DNA từ vật liệu tái chế, những yêu cầu khoa học nào BẮT BUỘC phải bảo đảm? (Chọn 3 đáp án đúng)",
+          options: [
+            { id: "A", label: "Thể hiện cấu trúc hai mạch xoắn kép", desc: "Hai chuỗi xoắn quanh trục chung" },
+            { id: "B", label: "Các cặp base tuân thủ nguyên tắc bổ sung", desc: "A chỉ nối T, G chỉ nối C" },
+            { id: "C", label: "Mô hình bắt buộc có đúng 8 cặp base", desc: "Quy định cứng về chiều dài" },
+            { id: "D", label: "Hai mạch có chiều ngược nhau", desc: "Một mạch 5′→3′, mạch kia 3′→5′" }
+          ],
+          correctAnswer: ["A", "B", "D"],
+          hint: "Học sinh được tự do sáng tạo kích thước và số lượng cặp base phù hợp với vật liệu tái chế.",
+          explanation: "Khi làm mô hình STEM DNA xanh, học sinh tự chọn số lượng cặp base, vật liệu và kích thước, nhưng bắt buộc đảm bảo đúng nguyên lí khoa học: xoắn kép, ngược chiều và nguyên tắc bổ sung."
+        },
+        {
+          id: 19, stationId: 5, type: "single_choice",
+          title: "Thử thách 19. Nhà nghiên cứu thông thái",
+          question: "Khi AI tạo ra bản vẽ mô hình DNA, học sinh nên làm gì?",
+          options: [
+            { id: "A", text: "Sử dụng ngay vì AI luôn đúng" },
+            { id: "B", text: "Chỉ kiểm tra màu sắc của bản vẽ" },
+            { id: "C", text: "Đối chiếu kiến thức khoa học, kiểm tra và sửa lỗi nếu có" },
+            { id: "D", text: "Bỏ qua phương án thiết kế ban đầu của nhóm" }
+          ],
+          correctAnswer: "C",
+          hint: "AI có thể tạo ra hình ảnh đẹp mắt nhưng đôi khi mắc lỗi sai kiến thức sinh học (ảo giác AI).",
+          explanation: "AI là công cụ hỗ trợ đắc lực nhưng không thay thế tư duy con người. Học sinh cần đối chiếu kiến thức khoa học để kiểm chứng và hiệu chỉnh sản phẩm."
+        },
+        {
+          id: 20, stationId: 5, type: "final_cipher",
+          title: "Thử thách 20. Mật mã cuối cùng",
+          instruction: "Giải mã trình tự mạch bổ sung theo chiều 3′ → 5′ để mở khóa Trung tâm điều khiển Bảo tàng Di truyền!",
+          templateStrand: "5′ – A G T C C G T A – 3′",
+          correctAnswer: "TCAGGCAT",
+          hint: "Dịch từng chữ cái theo nguyên tắc bổ sung: A→T, G→C, T→A, C→G, C→G, G→C, T→A, A→T.",
+          explanation: "Chính xác! Mạch bổ sung là 3′ – T C A G G C A T – 5′. Toàn bộ 5 mảnh mật mã đã hợp nhất!"
+        }
+      ],
+      notebookCards: [
+        {
+          id: 1,
+          title: "1. Cấu tạo Nucleotide",
+          front: "Một đơn phân nucleotide của DNA gồm những thành phần nào?",
+          back: "Gồm 3 thành phần: Đường deoxyribose (C₅H₁₀O₄), nhóm phosphate (H₃PO₄) và 1 trong 4 loại base nitrogen (A, T, G, C)."
+        },
+        {
+          id: 2,
+          title: "2. Bốn loại Nucleotide",
+          front: "DNA có mấy loại nucleotide và chúng khác nhau ở điểm nào?",
+          back: "Có 4 loại: Adenine (A), Thymine (T), Guanine (G), Cytosine (C). Chúng giống nhau ở đường và phosphate, chỉ khác nhau ở base nitrogen."
+        },
+        {
+          id: 3,
+          title: "3. Cấu trúc xoắn kép",
+          front: "Mô tả cấu trúc không gian đặc trưng của phân tử DNA.",
+          back: "DNA gồm 2 mạch polynucleotide xoắn đều quanh một trục chung theo chiều từ trái sang phải. Khung đường–phosphate ở ngoài, các base ở trong."
+        },
+        {
+          id: 4,
+          title: "4. Nguyên tắc bổ sung",
+          front: "Các base giữa hai mạch DNA liên kết với nhau như thế nào?",
+          back: "A liên kết với T bằng 2 liên kết hydrogen (A=T); G liên kết với C bằng 3 liên kết hydrogen (G≡C)."
+        },
+        {
+          id: 5,
+          title: "5. Chiều ngược nhau",
+          front: "Chiều của hai mạch polynucleotide trong DNA có đặc điểm gì?",
+          back: "Hai mạch song song và ngược chiều nhau: một mạch có chiều 5′ → 3′ thì mạch đối diện có chiều 3′ → 5′."
+        },
+        {
+          id: 6,
+          title: "6. Công thức số lượng",
+          front: "Mối quan hệ giữa tổng số nucleotide (N) và số cặp base là gì?",
+          back: "N = 2 × (số cặp base). Theo NTBS: A = T và G = C. Do đó A + G = T + C = N / 2."
+        },
+        {
+          id: 7,
+          title: "7. Chức năng của DNA",
+          front: "Yếu tố nào giúp DNA lưu giữ và truyền đạt thông tin di truyền?",
+          back: "Số lượng, thành phần và đặc biệt là trình tự sắp xếp của 4 loại nucleotide (A, T, G, C) mã hóa thông tin di truyền."
+        },
+        {
+          id: 8,
+          title: "8. Kiểm chứng bản vẽ AI",
+          front: "Cần lưu ý gì khi dùng AI thiết kế mô hình DNA STEM?",
+          back: "Luôn đối chiếu kiến thức chuẩn: phải có 2 mạch xoắn, ngược chiều, base quay vào trong và ghép đúng cặp A–T, G–C."
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 2. HỆ THỐNG ÂM THANH TỔNG HỢP (Web Audio API - Không cần file MP3 ngoài)
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.12) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      click() {
+        this.playTone(620, 'sine', 0.08, 0, 0.08);
+      }
+
+      success() {
+        this.playTone(523.25, 'triangle', 0.15, 0, 0.14);    // C5
+        this.playTone(659.25, 'triangle', 0.15, 0.09, 0.14); // E5
+        this.playTone(783.99, 'triangle', 0.25, 0.18, 0.16); // G5
+        this.playTone(1046.5, 'sine', 0.35, 0.28, 0.15);     // C6
+      }
+
+      gentleTryAgain() {
+        // Âm thanh trầm ấm, nhẹ nhàng, không gây giật mình
+        this.playTone(340, 'sine', 0.18, 0, 0.1);
+        this.playTone(290, 'sine', 0.22, 0.12, 0.09);
+      }
+
+      stationComplete() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, i * 0.08, 0.15));
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. BỘ QUẢN LÝ TRẠNG THÁI, LƯU TRỮ & THUẬT TOÁN BIẾN THỂ
+     * =========================================================================
+     */
+    class DNAQuestApp {
+      constructor() {
+        this.storageKey = 'dna_quest_lai_uyen_v1';
+        this.sound = new SoundEngine();
+        this.timerInterval = null;
+        this.currentScreen = 'home';
+        this.activeStationId = 1;
+        this.activeTaskIndex = 0; // index trong danh sách câu hỏi hiện tại
+        this.mode = 'explore'; // 'explore' | 'review_wrong' | 'spaced' | 'random_cipher'
+        this.taskQueue = [];
+        this.taskInteractionState = {}; // Lưu trạng thái tạm của câu hỏi đang làm
+        this.feedbackState = null;
+
+        this.state = this.loadState();
+        this.initBackgroundCanvas();
+        this.checkSpacedRepetitionReminder();
+        this.render();
+      }
+
+      getDefaultState() {
+        return {
+          studentName: '',
+          studentClass: '',
+          xp: 0,
+          completedTasks: [],     // Mảng ID các nhiệm vụ đã hoàn thành (1..20)
+          firstTryCorrect: [],    // Mảng ID các nhiệm vụ đúng ngay lần đầu
+          wrongHistory: [],       // Mảng ID các nhiệm vụ từng trả lời sai
+          attemptsCount: {},      // { taskId: số lần thử }
+          unlockedStations: [1],  // Các trạm đã mở khóa
+          earnedBadges: [],       // Các huy hiệu đã nhận (1..5)
+          elapsedSeconds: 0,
+          completedDate: null,
+          nextReviewDate: null,
+          reviewStage: 0,         // 0: chưa xong, 1: ôn 1 ngày, 2: ôn 3 ngày, 3: ôn 7 ngày
+          notebookStatus: {},     // { cardId: 'mastered' | 'review' }
+          practiceLogs: [],
+          soundEnabled: true,
+          reduceMotion: false
+        };
+      }
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const merged = { ...this.getDefaultState(), ...parsed };
+            this.sound.enabled = merged.soundEnabled;
+            if (merged.reduceMotion) document.body.classList.add('reduce-motion');
+            return merged;
+          }
+        } catch (e) {
+          console.warn("Trình duyệt hạn chế localStorage, chuyển sang lưu tạm trên RAM.", e);
+        }
+        return this.getDefaultState();
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        } catch (e) {
+          // Fallback an toàn nếu chế độ ẩn danh chặn localStorage
+        }
+        this.updateHUD();
+      }
+
+      startTimer() {
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          if (this.currentScreen === 'task' || this.currentScreen === 'map') {
+            this.state.elapsedSeconds++;
+            const timerEl = document.getElementById('hud-timer');
+            if (timerEl) timerEl.textContent = this.formatTime(this.state.elapsedSeconds);
+            if (this.state.elapsedSeconds % 10 === 0) this.saveState();
+          }
+        }, 1000);
+      }
+
+      formatTime(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'border-[#56CCF2] bg-[#0B3558]/95 text-white',
+          success: 'border-[#00D4C7] bg-[#071C32]/95 text-[#00D4C7]',
+          warn: 'border-[#FFD166] bg-[#0B3558]/95 text-[#FFD166]'
+        };
+        toast.className = `pointer-events-auto glass-panel border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 3400);
+      }
+
+      openConfirm(title, msg, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+        
+        const cleanup = () => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+        };
+        cancelBtn.onclick = cleanup;
+        okBtn.onclick = () => {
+          cleanup();
+          onConfirm();
+        };
+      }
+
+      confirmResetData() {
+        this.openConfirm(
+          "Xóa toàn bộ tiến độ?",
+          "Tất cả điểm XP, huy hiệu và lịch sử làm bài trên thiết bị này sẽ bị đặt lại về 0. Em chắc chắn chứ?",
+          () => {
+            localStorage.removeItem(this.storageKey);
+            this.state = this.getDefaultState();
+            this.showToast("Đã đặt lại dữ liệu hệ thống thành công!", "info");
+            this.navigate('home');
+          }
+        );
+      }
+
+      toggleSound() {
+        this.state.soundEnabled = !this.state.soundEnabled;
+        this.sound.enabled = this.state.soundEnabled;
+        if (this.sound.enabled) this.sound.click();
+        this.saveState();
+        this.updateControlButtons();
+        this.showToast(this.sound.enabled ? "🔊 Đã bật âm thanh" : "🔇 Đã tắt âm thanh", "info");
+      }
+
+      toggleMotion() {
+        this.state.reduceMotion = !this.state.reduceMotion;
+        document.body.classList.toggle('reduce-motion', this.state.reduceMotion);
+        this.saveState();
+        this.updateControlButtons();
+        this.showToast(this.state.reduceMotion ? "Đã giảm hiệu ứng chuyển động" : "Đã bật hiệu ứng đầy đủ", "info");
+      }
+
+      updateControlButtons() {
+        const sBtn = document.getElementById('modal-sound-toggle');
+        if (sBtn) {
+          sBtn.textContent = this.state.soundEnabled ? 'Đang BẬT' : 'Đang TẮT';
+          sBtn.className = `px-3 py-1.5 rounded-lg font-bold text-xs ${this.state.soundEnabled ? 'bg-[#00D4C7] text-[#071C32]' : 'bg-slate-600 text-white'}`;
+        }
+        const mBtn = document.getElementById('modal-motion-toggle');
+        if (mBtn) {
+          mBtn.textContent = this.state.reduceMotion ? 'Giảm chuyển động' : 'Đầy đủ';
+        }
+        const homeSoundBtn = document.getElementById('home-sound-btn');
+        if (homeSoundBtn) {
+          homeSoundBtn.innerHTML = this.state.soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+        }
+      }
+
+      openModal(id) {
+        this.sound.click();
+        if (id === 'notebook-modal') this.renderNotebook();
+        if (id === 'pause-modal') this.updateControlButtons();
+        if (id === 'certificate-modal') this.populateCertificate();
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      closeModal(id) {
+        this.sound.click();
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      getRankTitle(xp) {
+        if (xp >= 90) return "Chuyên gia DNA xuất sắc";
+        if (xp >= 75) return "Kiến trúc sư DNA tài năng";
+        if (xp >= 50) return "Nhà nghiên cứu triển vọng";
+        return "Nhà khám phá kiên trì";
+      }
+
+      updateHUD() {
+        const hud = document.getElementById('top-hud');
+        if (this.currentScreen === 'home') {
+          hud.classList.add('hidden');
+          return;
+        }
+        hud.classList.remove('hidden');
+        document.getElementById('hud-name').textContent = this.state.studentName || 'Nhà nghiên cứu trẻ';
+        document.getElementById('hud-class').textContent = this.state.studentClass || 'Lớp 9';
+        document.getElementById('hud-xp').textContent = this.state.xp;
+        document.getElementById('hud-stations').textContent = `${this.state.earnedBadges.length}/5`;
+        document.getElementById('hud-tasks').textContent = `${this.state.completedTasks.length}/20`;
+        document.getElementById('hud-timer').textContent = this.formatTime(this.state.elapsedSeconds);
+      }
+
+      navigate(screen) {
+        this.sound.click();
+        this.currentScreen = screen;
+        this.feedbackState = null;
+        this.updateHUD();
+        this.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      startNewJourney() {
+        const nameInput = document.getElementById('input-student-name').value.trim();
+        const classInput = document.getElementById('input-student-class').value.trim();
+        if (!nameInput) {
+          this.showToast("Vui lòng nhập Họ và tên hoặc Mã học sinh trước khi bắt đầu!", "warn");
+          document.getElementById('input-student-name').focus();
+          return;
+        }
+        this.sound.init();
+        this.sound.success();
+        this.state.studentName = nameInput;
+        this.state.studentClass = classInput || "9";
+        this.saveState();
+        this.startTimer();
+        this.navigate('map');
+      }
+
+      continueJourney() {
+        this.sound.init();
+        this.sound.click();
+        this.startTimer();
+        this.navigate('map');
+      }
+
+      /**
+       * =========================================================================
+       * 4. CÁC CHẾ ĐỘ CHƠI & THUẬT TOÁN SINH CÂU HỎI BIẾN THỂ
+       * =========================================================================
+       */
+      enterStation(stationId) {
+        if (!this.state.unlockedStations.includes(stationId)) {
+          this.showToast("Trạm này đang khóa! Hãy hoàn thành trạm trước đó để mở khóa.", "warn");
+          return;
+        }
+        this.mode = 'explore';
+        this.activeStationId = stationId;
+        this.taskQueue = GAME_DATA.tasks.filter(t => t.stationId === stationId);
+        // Tìm nhiệm vụ chưa hoàn thành đầu tiên trong trạm, nếu xong hết thì bắt đầu từ câu 1 để luyện tập
+        const firstIncompleteIdx = this.taskQueue.findIndex(t => !this.state.completedTasks.includes(t.id));
+        this.activeTaskIndex = firstIncompleteIdx >= 0 ? firstIncompleteIdx : 0;
+        this.resetTaskInteraction();
+        this.navigate('task');
+      }
+
+      startWrongReviewMode() {
+        if (this.state.wrongHistory.length === 0) {
+          this.showToast("Tuyệt vời! Em không có câu sai nào cần ôn lại.", "success");
+          return;
+        }
+        this.mode = 'review_wrong';
+        this.taskQueue = GAME_DATA.tasks.filter(t => this.state.wrongHistory.includes(t.id));
+        this.activeTaskIndex = 0;
+        this.resetTaskInteraction();
+        this.navigate('task');
+      }
+
+      startSpacedRepetitionMode() {
+        this.mode = 'spaced';
+        // Ưu tiên câu từng sai + bổ sung ngẫu nhiên cho đủ 10 câu (hoặc biến thể)
+        const wrongTasks = GAME_DATA.tasks.filter(t => this.state.wrongHistory.includes(t.id));
+        const otherTasks = GAME_DATA.tasks.filter(t => !this.state.wrongHistory.includes(t.id))
+          .sort(() => Math.random() - 0.5);
+        const variants = this.generateRandomCipherTasks(3);
+        this.taskQueue = [...wrongTasks, ...variants, ...otherTasks].slice(0, 10);
+        this.activeTaskIndex = 0;
+        this.resetTaskInteraction();
+        this.navigate('task');
+      }
+
+      startRandomCipherMode() {
+        this.mode = 'random_cipher';
+        this.taskQueue = this.generateRandomCipherTasks(6);
+        this.activeTaskIndex = 0;
+        this.resetTaskInteraction();
+        this.navigate('task');
+      }
+
+      /**
+       * Thuật toán sinh câu hỏi biến thể xác định 100% chính xác khoa học
+       */
+      generateRandomCipherTasks(count = 6) {
+        const bases = ['A', 'T', 'G', 'C'];
+        const compMap = { 'A': 'T', 'T': 'A', 'G': 'C', 'C': 'G' };
+        const generated = [];
+
+        for (let i = 0; i < count; i++) {
+          if (i % 2 === 0) {
+            // Biến thể 1: Giải mã mạch bổ sung dài 6 - 10 nucleotide
+            const len = Math.floor(Math.random() * 5) + 6; // 6..10
+            const strand = Array.from({ length: len }, () => bases[Math.floor(Math.random() * 4)]);
+            const comp = strand.map(b => compMap[b]).join('');
+            generated.push({
+              id: `var_seq_${Date.now()}_${i}`,
+              isVariant: true,
+              stationId: 2,
+              type: "final_cipher",
+              title: `Mật mã biến thể #${i + 1}: Giải mã trình tự DNA`,
+              instruction: `Nhập trình tự mạch bổ sung theo chiều 3′ → 5′ cho đoạn DNA ngẫu nhiên (${len} nucleotide):`,
+              templateStrand: `5′ – ${strand.join(' ')} – 3′`,
+              correctAnswer: comp,
+              hint: "Áp dụng quy tắc: A ↔ T, G ↔ C từ trái sang phải.",
+              explanation: `Mạch khuôn: 5′ – ${strand.join(' ')} – 3′\nMạch bổ sung: 3′ – ${comp.split('').join(' ')} – 5′`
+            });
+          } else {
+            // Biến thể 2: Toán học DNA (2n nucleotide, A = a với 0 < a < n)
+            const n = (Math.floor(Math.random() * 8) + 5) * 5; // n từ 25 đến 60 (bội của 5)
+            const totalN = 2 * n;
+            const aCount = Math.floor(Math.random() * (n - 10)) + 5;
+            const gCount = n - aCount;
+            const askType = Math.random() > 0.5 ? 'G' : 'T';
+            const ans = askType === 'G' ? gCount : aCount;
+            generated.push({
+              id: `var_math_${Date.now()}_${i}`,
+              isVariant: true,
+              stationId: 4,
+              type: "numeric_keypad",
+              title: `Mật mã biến thể #${i + 1}: Phân tích số lượng Nucleotide`,
+              question: `Một đoạn DNA mạch kép có tổng cộng ${totalN} nucleotide, trong đó có ${aCount} nucleotide loại A. Hỏi đoạn DNA có bao nhiêu nucleotide loại ${askType}?`,
+              unit: `nucleotide loại ${askType}`,
+              correctAnswer: ans,
+              hint: askType === 'T' ? "Theo nguyên tắc bổ sung, số lượng T luôn bằng số lượng A." : `Ta có A + G = N / 2 = ${n}. Hãy lấy ${n} trừ đi số nucleotide loại A.`,
+              explanation: askType === 'T'
+                ? `Theo nguyên tắc bổ sung: T = A = ${aCount} nucleotide.`
+                : `Ta có A = T = ${aCount} ⇒ A + T = ${aCount * 2}.\nG + C = ${totalN} − ${aCount * 2} = ${gCount * 2} ⇒ G = C = ${gCount}.`
+            });
+          }
+        }
+        return generated;
+      }
+
+      checkSpacedRepetitionReminder() {
+        if (this.state.nextReviewDate) {
+          const now = Date.now();
+          if (now >= this.state.nextReviewDate) {
+            setTimeout(() => {
+              this.showToast("⏰ Đã đến lịch ôn tập ngắt quãng! Hãy chọn 'Ôn tập ngắt quãng' để củng cố trí nhớ nhé.", "warn");
+            }, 1200);
+          }
+        }
+      }
+
+      /**
+       * =========================================================================
+       * 5. XỬ LÝ TƯƠNG TÁC & CHẤM ĐIỂM TỪNG NHIỆM VỤ
+       * =========================================================================
+       */
+      resetTaskInteraction() {
+        const task = this.taskQueue[this.activeTaskIndex];
+        this.feedbackState = null;
+        this.taskInteractionState = {
+          selectedArray: [],
+          selectedSingle: null,
+          textInput: '',
+          pairs: {},          // Cho dạng nối cặp
+          activeLeft: null,   // Base bên trái đang chọn để nối
+          strandSlots: task && task.type === 'build_strand' ? Array(task.templateStrand.length).fill(null) : [],
+          diagramSlots: { slot1: null, slot2: null },
+          activeDiagramLabel: null
+        };
+      }
+
+      submitCurrentTask() {
+        const task = this.taskQueue[this.activeTaskIndex];
+        const st = this.taskInteractionState;
+        let isCorrect = false;
+        let hasInput = true;
+
+        switch (task.type) {
+          case 'multi_select_cards': {
+            if (st.selectedArray.length === 0) { hasInput = false; break; }
+            const sortedUser = [...st.selectedArray].sort();
+            const sortedAns = [...task.correctAnswer].sort();
+            isCorrect = JSON.stringify(sortedUser) === JSON.stringify(sortedAns);
+            break;
+          }
+          case 'single_choice':
+          case 'true_false': {
+            if (!st.selectedSingle) { hasInput = false; break; }
+            isCorrect = st.selectedSingle === task.correctAnswer;
+            break;
+          }
+          case 'fill_blank': {
+            const clean = st.textInput.trim().toLowerCase();
+            if (!clean) { hasInput = false; break; }
+            isCorrect = task.acceptedAnswers.includes(clean);
+            break;
+          }
+          case 'match_pairs': {
+            if (Object.keys(st.pairs).length < 4) { hasInput = false; break; }
+            isCorrect = Object.entries(task.pairs).every(([k, v]) => st.pairs[k] === v);
+            break;
+          }
+          case 'build_strand': {
+            if (st.strandSlots.includes(null)) { hasInput = false; break; }
+            isCorrect = JSON.stringify(st.strandSlots) === JSON.stringify(task.correctAnswer);
+            break;
+          }
+          case 'label_diagram': {
+            if (!st.diagramSlots.slot1 || !st.diagramSlots.slot2) { hasInput = false; break; }
+            isCorrect = st.diagramSlots.slot1 === task.correctAnswer.slot1 &&
+                        st.diagramSlots.slot2 === task.correctAnswer.slot2;
+            break;
+          }
+          case 'numeric_keypad': {
+            if (st.textInput.trim() === '') { hasInput = false; break; }
+            isCorrect = Number(st.textInput.trim()) === Number(task.correctAnswer);
+            break;
+          }
+          case 'final_cipher': {
+            const cleanSeq = st.textInput.toUpperCase().replace(/[^A-Z]/g, '');
+            if (!cleanSeq) { hasInput = false; break; }
+            isCorrect = cleanSeq === task.correctAnswer;
+            break;
+          }
+        }
+
+        if (!hasInput) {
+          this.showToast("Em hãy hoàn thành thao tác lựa chọn hoặc nhập câu trả lời trước khi kiểm tra nhé!", "warn");
+          return;
+        }
+
+        // Ghi nhận số lần thử (chỉ áp dụng cho 20 nhiệm vụ chính)
+        const isMainTask = typeof task.id === 'number';
+        if (isMainTask) {
+          this.state.attemptsCount[task.id] = (this.state.attemptsCount[task.id] || 0) + 1;
+        }
+
+        if (isCorrect) {
+          this.sound.success();
+          const praiseList = [
+            "Chính xác! Một phần mật mã đã được khôi phục.",
+            "Tuyệt vời! Em đang tiến gần hơn đến bí mật của sự sống.",
+            "Xuất sắc! Kho dữ liệu vừa được bổ sung.",
+            "Một bước tiến mới của nhà nghiên cứu trẻ!",
+            "Em đã vận dụng kiến thức rất tốt!"
+          ];
+          const praise = praiseList[Math.floor(Math.random() * praiseList.length)];
+          let xpEarnedNow = 0;
+
+          if (isMainTask) {
+            const alreadyCompleted = this.state.completedTasks.includes(task.id);
+            const everWrong = this.state.wrongHistory.includes(task.id);
+            if (!alreadyCompleted) {
+              this.state.completedTasks.push(task.id);
+              // Chỉ cộng +5 XP nếu đúng ngay lần đầu tiên (chưa từng sai) và tổng XP < 100
+              if (!everWrong && this.state.attemptsCount[task.id] === 1 && this.state.xp < 100) {
+                this.state.xp = Math.min(100, this.state.xp + 5);
+                this.state.firstTryCorrect.push(task.id);
+                xpEarnedNow = 5;
+              }
+            }
+            this.checkStationCompletion(task.stationId);
+          }
+
+          this.feedbackState = {
+            status: 'correct',
+            message: praise,
+            xpEarned: xpEarnedNow,
+            explanation: task.explanation,
+            visualSuccess: task.visualSuccess || null
+          };
+          this.saveState();
+        } else {
+          this.sound.gentleTryAgain();
+          const encourageList = [
+            "Chưa chính xác, hãy thử lại nhé!",
+            "Một nhà khoa học luôn học hỏi từ những sai sót.",
+            "Hãy quan sát kĩ hơn và thử thêm một lần nữa.",
+            "Đừng bỏ cuộc! Mật mã đang chờ em khám phá."
+          ];
+          const encourage = encourageList[Math.floor(Math.random() * encourageList.length)];
+
+          if (isMainTask && !this.state.wrongHistory.includes(task.id)) {
+            this.state.wrongHistory.push(task.id);
+          }
+
+          const attempts = isMainTask ? this.state.attemptsCount[task.id] : 2;
+          this.feedbackState = {
+            status: 'wrong',
+            message: encourage,
+            hint: task.hint,
+            showFullSolution: attempts >= 2,
+            explanation: task.explanation
+          };
+          this.saveState();
+        }
+
+        this.render();
+      }
+
+      checkStationCompletion(stationId) {
+        const stationTaskIds = GAME_DATA.tasks.filter(t => t.stationId === stationId).map(t => t.id);
+        const allDone = stationTaskIds.every(id => this.state.completedTasks.includes(id));
+        if (allDone) {
+          if (!this.state.earnedBadges.includes(stationId)) {
+            this.state.earnedBadges.push(stationId);
+            this.sound.stationComplete();
+          }
+          if (stationId < 5 && !this.state.unlockedStations.includes(stationId + 1)) {
+            this.state.unlockedStations.push(stationId + 1);
+          }
+          // Kiểm tra hoàn thành toàn bộ 5 trạm
+          if (this.state.earnedBadges.length === 5 && !this.state.completedDate) {
+            const now = new Date();
+            this.state.completedDate = now.toLocaleDateString('vi-VN');
+            // Lập lịch ôn tập ngắt quãng sau 1 ngày
+            this.state.nextReviewDate = Date.now() + 24 * 60 * 60 * 1000;
+            this.state.reviewStage = 1;
+          }
+        }
+      }
+
+      nextTaskOrFinish() {
+        this.sound.click();
+        if (this.activeTaskIndex < this.taskQueue.length - 1) {
+          this.activeTaskIndex++;
+          this.resetTaskInteraction();
+          this.render();
+        } else {
+          // Hết danh sách câu hỏi hiện tại
+          if (this.mode === 'explore') {
+            if (this.state.earnedBadges.length === 5 && this.activeStationId === 5) {
+              this.navigate('summary');
+            } else {
+              this.navigate('station_clear');
+            }
+          } else {
+            this.showToast("Hoàn thành phiên luyện tập! Kiến thức đã được củng cố vững chắc.", "success");
+            this.navigate('map');
+          }
+        }
+      }
+
+      /**
+       * =========================================================================
+       * 6. RENDER GIAO DIỆN CÁC MÀN HÌNH
+       * =========================================================================
+       */
+      render() {
+        const container = document.getElementById('app-container');
+        switch (this.currentScreen) {
+          case 'home': container.innerHTML = this.renderHomeScreen(); break;
+          case 'map': container.innerHTML = this.renderMapScreen(); break;
+          case 'task': container.innerHTML = this.renderTaskScreen(); break;
+          case 'station_clear': container.innerHTML = this.renderStationClearScreen(); break;
+          case 'summary': container.innerHTML = this.renderSummaryScreen(); break;
+        }
+      }
+
+      /* --- MÀN HÌNH 1: KHỞI ĐỘNG --- */
+      renderHomeScreen() {
+        const hasProgress = this.state.completedTasks.length > 0 || this.state.studentName !== '';
+        return `
+          <div class="w-full max-w-5xl mx-auto my-auto">
+            <div class="glass-panel-glow rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+              <!-- Nhãn đơn vị & Chủ đề STEM -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-[#56CCF2]/20 pb-4">
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-[#00D4C7]/20 border border-[#00D4C7]/50 text-[#00D4C7] text-xs font-bold">TRƯỜNG THCS LAI UYÊN</span>
+                  <span class="px-3 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] text-xs font-semibold hidden sm:inline-block">KHTN Lớp 9 • Chủ đề STEM DNA Xanh</span>
+                </div>
+                <button id="home-sound-btn" onclick="app.toggleSound()" class="px-3 py-1.5 rounded-xl bg-[#071C32]/80 border border-[#56CCF2]/40 text-xs font-bold text-[#56CCF2] hover:text-white transition">
+                  ${this.state.soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT'}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Cột trái: Tiêu đề, Cốt truyện & Form -->
+                <div class="lg:col-span-7 space-y-5">
+                  <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-widest text-[#00D4C7] mb-2">
+                      <span class="w-2 h-2 rounded-full bg-[#00D4C7] animate-ping"></span>
+                      BẢO TÀNG DI TRUYỀN TƯƠNG LAI • MÃ SỰ CỐ #DNA-09
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#F5FAFF] via-[#56CCF2] to-[#00D4C7]">
+                      DNA QUEST
+                    </h1>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-[#FFD166] mt-1">
+                      TRUY TÌM MẬT MÃ SỰ SỐNG
+                    </h2>
+                    <p class="text-xs sm:text-sm font-semibold text-[#56CCF2] tracking-wide mt-1">
+                      ✨ Vượt thử thách – Giải mật mã – Làm chủ tri thức.
+                    </p>
+                  </div>
+
+                  <!-- Lời dẫn cốt truyện -->
+                  <div class="p-4 rounded-2xl bg-[#071C32]/80 border-l-4 border-[#00D4C7] text-sm text-[#F5FAFF]/90 leading-relaxed">
+                    “Chào mừng nhà nghiên cứu trẻ! Bảo tàng Di truyền đang gặp sự cố. Năm mảnh mật mã lưu giữ thông tin về DNA đã bị thất lạc. Hãy vận dụng kiến thức của em, vượt qua năm trạm thử thách và khôi phục kho dữ liệu sự sống. Em đã sẵn sàng chưa?”
+                  </div>
+
+                  <!-- Ô nhập thông tin học sinh -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold text-[#56CCF2] uppercase mb-1">Họ và tên hoặc Mã học sinh *</label>
+                      <input id="input-student-name" type="text" value="${this.escapeHtml(this.state.studentName)}" placeholder="VD: Nguyễn Văn An - 9A1" class="w-full px-4 py-3 rounded-xl bg-[#071C32] border border-[#56CCF2]/40 focus:border-[#00D4C7] focus:outline-none text-white text-sm font-medium">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-[#56CCF2] uppercase mb-1">Lớp</label>
+                      <input id="input-student-class" type="text" value="${this.escapeHtml(this.state.studentClass)}" placeholder="VD: 9A1" class="w-full px-4 py-3 rounded-xl bg-[#071C32] border border-[#56CCF2]/40 focus:border-[#00D4C7] focus:outline-none text-white text-sm font-medium">
+                    </div>
+                  </div>
+
+                  <!-- Các nút hành động chính -->
+                  <div class="flex flex-wrap gap-3 pt-1">
+                    <button onclick="app.startNewJourney()" class="btn-sci flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#00D4C7] to-[#56CCF2] text-[#071C32] font-extrabold text-sm sm:text-base shadow-lg">
+                      🚀 BẮT ĐẦU HÀNH TRÌNH
+                    </button>
+                    ${hasProgress ? `
+                      <button onclick="app.continueJourney()" class="btn-sci flex-1 sm:flex-none px-5 py-3.5 rounded-xl bg-[#FFD166] text-[#071C32] font-extrabold text-sm sm:text-base">
+                        ▶ TIẾP TỤC (${this.state.completedTasks.length}/20)
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button onclick="app.openModal('guide-modal')" class="px-4 py-2 rounded-xl bg-[#0B3558] hover:bg-[#134e7e] border border-[#56CCF2]/30 text-xs sm:text-sm font-semibold text-[#F5FAFF] transition">
+                      📖 Hướng dẫn chơi
+                    </button>
+                    <button onclick="app.openModal('notebook-modal')" class="px-4 py-2 rounded-xl bg-[#0B3558] hover:bg-[#134e7e] border border-[#56CCF2]/30 text-xs sm:text-sm font-semibold text-[#00D4C7] transition">
+                      📘 Ôn tập kiến thức
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Cột phải: Mô hình DNA xoắn kép SVG phát sáng -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                  <div class="relative w-full max-w-[300px] aspect-square rounded-3xl bg-[#071C32]/75 border border-[#00D4C7]/30 p-4 flex flex-col items-center justify-center animate-pulse-glow">
+                    ${this.renderSVGHelix(5)}
+                    <div class="mt-2 text-center">
+                      <span class="text-[11px] font-mono-code text-[#00D4C7] uppercase tracking-wider">Mô hình DNA Xoắn Kép 3D</span>
+                      <div class="flex justify-center gap-1.5 mt-1.5">
+                        <span class="base-badge-A px-2 py-0.5 rounded text-[10px] font-bold">A</span>
+                        <span class="base-badge-T px-2 py-0.5 rounded text-[10px] font-bold">T</span>
+                        <span class="base-badge-G px-2 py-0.5 rounded text-[10px] font-bold">G</span>
+                        <span class="base-badge-C px-2 py-0.5 rounded text-[10px] font-bold">C</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-[#56CCF2]/70 mt-3 text-center">Giáo viên thiết kế: Nguyễn Thị Hằng • Trường THCS Lai Uyên</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* --- MÀN HÌNH 2: BẢN ĐỒ HÀNH TRÌNH 5 TRẠM --- */
+      renderMapScreen() {
+        const restoredCount = this.state.earnedBadges.length;
+        const allCompleted = restoredCount === 5;
+
+        return `
+          <div class="space-y-6">
+            <!-- Banner trạng thái Bảo tàng & Mô hình DNA đang khôi phục -->
+            <div class="glass-panel-glow rounded-2xl p-5 sm:p-6">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-[#00D4C7]/20 text-[#00D4C7] text-xs font-bold">BẢN ĐỒ BẢO TÀNG DI TRUYỀN</span>
+                    <span class="text-xs text-[#56CCF2]">Tiến độ khôi phục: <strong class="text-white">${restoredCount}/5 Mảnh mật mã</strong></span>
+                  </div>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    ${allCompleted ? '🎉 HỆ THỐNG BẢO TÀNG ĐÃ ĐƯỢC KHÔI PHỤC HOÀN TOÀN!' : 'Hành Trình Khôi Phục Kho Dữ Liệu Sự Sống'}
+                  </h2>
+                  <p class="text-sm text-[#F5FAFF]/85">
+                    ${allCompleted 
+                      ? 'Xuất sắc! Em đã thu thập đủ 5 mảnh mật mã và hợp nhất mô hình DNA xoắn kép. Hãy xem tổng kết hoặc nhận Giấy chứng nhận ngay!' 
+                      : 'Chọn trạm thử thách đang mở khóa bên dưới để thu thập mảnh mật mã và huy hiệu khoa học.'}
+                  </p>
+
+                  <!-- Thanh tiến độ tổng thể -->
+                  <div class="w-full bg-[#071C32] h-3.5 rounded-full overflow-hidden border border-[#56CCF2]/30 p-0.5">
+                    <div class="bg-gradient-to-r from-[#00D4C7] to-[#FFD166] h-full rounded-full transition-all duration-500" style="width: ${(this.state.completedTasks.length / 20) * 100}%"></div>
+                  </div>
+
+                  <!-- Các nút công cụ học tập & ghi nhớ lâu dài -->
+                  <div class="flex flex-wrap gap-2.5 pt-2">
+                    ${allCompleted ? `
+                      <button onclick="app.navigate('summary')" class="btn-sci px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFD166] to-[#FF9F1C] text-[#071C32] font-extrabold text-xs sm:text-sm">
+                        🏆 XEM TỔNG KẾT & NHẬN CHỨNG NHẬN
+                      </button>
+                    ` : ''}
+                    <button onclick="app.startWrongReviewMode()" class="btn-sci px-4 py-2 rounded-xl bg-[#0B3558] border border-orange-400/50 text-orange-300 font-bold text-xs sm:text-sm">
+                      🎯 Luyện câu sai (${this.state.wrongHistory.length})
+                    </button>
+                    <button onclick="app.startSpacedRepetitionMode()" class="btn-sci px-4 py-2 rounded-xl bg-[#0B3558] border border-[#00D4C7]/50 text-[#00D4C7] font-bold text-xs sm:text-sm">
+                      ⏳ Ôn tập ngắt quãng (1-3-7 ngày)
+                    </button>
+                    <button onclick="app.startRandomCipherMode()" class="btn-sci px-4 py-2 rounded-xl bg-[#0B3558] border border-[#56CCF2]/50 text-[#56CCF2] font-bold text-xs sm:text-sm">
+                      🎲 Mật mã ngẫu nhiên
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Mô hình DNA đang được khôi phục dần theo số trạm -->
+                <div class="lg:col-span-4 flex flex-col items-center bg-[#071C32]/75 rounded-2xl p-4 border border-[#56CCF2]/25">
+                  <div class="w-36 h-36">
+                    ${this.renderSVGHelix(restoredCount)}
+                  </div>
+                  <div class="text-xs font-bold text-[#FFD166] mt-1">Mô hình DNA: ${restoredCount * 20}% Khôi phục</div>
+                  <!-- Bộ sưu tập 5 huy hiệu -->
+                  <div class="flex items-center gap-2 mt-2">
+                    ${GAME_DATA.stations.map(st => {
+                      const earned = this.state.earnedBadges.includes(st.id);
+                      return `
+                        <div title="${st.badge}" class="w-8 h-8 rounded-full flex items-center justify-center border ${earned ? 'bg-[#FFD166]/20 border-[#FFD166] text-[#FFD166]' : 'bg-[#071C32] border-slate-600 text-slate-600'}">
+                          ${this.getBadgeSVG(st.badgeIcon, 'w-4 h-4')}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sơ đồ 5 Trạm thử thách -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              ${GAME_DATA.stations.map(st => {
+                const isUnlocked = this.state.unlockedStations.includes(st.id);
+                const isCompleted = this.state.earnedBadges.includes(st.id);
+                const stTasks = GAME_DATA.tasks.filter(t => t.stationId === st.id);
+                const doneInStation = stTasks.filter(t => this.state.completedTasks.includes(t.id)).length;
+                const xpInStation = stTasks.filter(t => this.state.firstTryCorrect.includes(t.id)).length * 5;
+
+                return `
+                  <div onclick="app.enterStation(${st.id})" class="glass-panel rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 ${isUnlocked ? 'cursor-pointer hover:-translate-y-1.5 hover:border-[#00D4C7] hover:shadow-[0_0_25px_rgba(0,212,199,0.25)]' : 'opacity-60 cursor-not-allowed'} ${isCompleted ? 'border-[#00D4C7]/60' : ''}">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-[#071C32] text-[#56CCF2] font-mono-code font-bold text-xs">TRẠM 0${st.id}</span>
+                        ${isCompleted 
+                          ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ Hoàn thành</span>' 
+                          : isUnlocked 
+                            ? '<span class="px-2.5 py-1 rounded-full bg-[#00D4C7]/20 text-[#00D4C7] text-xs font-bold animate-pulse">Đang mở</span>'
+                            : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-bold">🔒 Khóa</span>'
+                        }
+                      </div>
+
+                      <!-- Biểu tượng huy hiệu -->
+                      <div class="w-14 h-14 rounded-2xl mx-auto my-3 flex items-center justify-center border-2 ${isCompleted ? 'bg-[#FFD166]/20 border-[#FFD166] text-[#FFD166]' : isUnlocked ? 'bg-[#00D4C7]/15 border-[#00D4C7] text-[#00D4C7]' : 'bg-[#071C32] border-slate-700 text-slate-500'}">
+                        ${this.getBadgeSVG(st.badgeIcon, 'w-7 h-7')}
+                      </div>
+
+                      <h3 class="text-lg font-extrabold text-center text-white mb-1">${st.title}</h3>
+                      <p class="text-xs text-center text-[#FFD166] font-semibold mb-2">Huy hiệu: ${st.badge}</p>
+                      <p class="text-xs text-[#F5FAFF]/75 text-center line-clamp-2 mb-4">${st.location}</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-[#56CCF2]/20 space-y-2">
+                      <div class="flex justify-between text-xs">
+                        <span class="text-[#56CCF2]">Nhiệm vụ: <strong>${doneInStation}/4</strong></span>
+                        <span class="text-[#FFD166] font-mono-code font-bold">${xpInStation}/20 XP</span>
+                      </div>
+                      <div class="w-full bg-[#071C32] h-2 rounded-full overflow-hidden">
+                        <div class="bg-[#00D4C7] h-full transition-all" style="width: ${(doneInStation / 4) * 100}%"></div>
+                      </div>
+                      <button class="w-full py-2 rounded-xl text-xs font-extrabold transition ${isCompleted ? 'bg-[#00D4C7]/20 text-[#00D4C7]' : isUnlocked ? 'bg-[#00D4C7] text-[#071C32]' : 'bg-slate-800 text-slate-400'}">
+                        ${isCompleted ? 'Luyện tập lại' : isUnlocked ? 'Vào trạm ngay →' : 'Chưa mở khóa'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      /* --- MÀN HÌNH 3: THỰC HIỆN NHIỆM VỤ --- */
+      renderTaskScreen() {
+        const task = this.taskQueue[this.activeTaskIndex];
+        const station = GAME_DATA.stations.find(s => s.id === task.stationId) || GAME_DATA.stations[0];
+        const modeTitles = {
+          explore: `TRẠM ${station.id}: ${station.title.toUpperCase()}`,
+          review_wrong: 'CHẾ ĐỘ ÔN TẬP CÂU SAI',
+          spaced: 'CHẾ ĐỘ ÔN TẬP NGẮT QUÃNG',
+          random_cipher: 'CHẾ ĐỘ MẬT MÃ NGẪU NHIÊN'
+        };
+
+        return `
+          <div class="max-w-4xl mx-auto w-full space-y-4">
+            <!-- Header trạm & thanh tiến độ nhiệm vụ -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-[#00D4C7] uppercase tracking-wider">${modeTitles[this.mode]}</div>
+                <div class="text-xs text-[#56CCF2] mt-0.5">${station.location}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${this.taskQueue.map((t, idx) => {
+                  const isCurrent = idx === this.activeTaskIndex;
+                  const isDone = typeof t.id === 'number' && this.state.completedTasks.includes(t.id);
+                  return `<span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-mono-code font-bold border ${isCurrent ? 'bg-[#00D4C7] text-[#071C32] border-white scale-110' : isDone ? 'bg-emerald-500/30 text-emerald-300 border-emerald-400' : 'bg-[#071C32] text-[#56CCF2] border-[#56CCF2]/30'}">${idx + 1}</span>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Lời dẫn bối cảnh ở câu đầu tiên của trạm -->
+            ${this.mode === 'explore' && this.activeTaskIndex === 0 ? `
+              <div class="p-3.5 rounded-xl bg-[#00D4C7]/10 border border-[#00D4C7]/40 text-xs sm:text-sm text-[#F5FAFF] flex items-start gap-3">
+                <span class="text-lg">📡</span>
+                <div><strong class="text-[#00D4C7]">Thông điệp trạm:</strong> “${station.story}”</div>
+              </div>
+            ` : ''}
+
+            <!-- Khung nhiệm vụ chính -->
+            <div class="glass-panel-glow rounded-3xl p-5 sm:p-8 space-y-6">
+              <div>
+                <div class="inline-block px-3 py-1 rounded-lg bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] text-xs font-bold mb-2">
+                  Nhiệm vụ ${this.activeTaskIndex + 1} / ${this.taskQueue.length}
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">${task.title}</h2>
+                ${task.instruction ? `<p class="text-sm text-[#56CCF2] mt-1">${task.instruction}</p>` : ''}
+                ${task.statement ? `<div class="my-4 p-4 rounded-2xl bg-[#071C32] border border-[#56CCF2]/40 text-center text-base sm:text-lg font-bold text-[#FFD166]">${task.statement}</div>` : ''}
+                ${task.question ? `<p class="text-base sm:text-lg font-semibold text-[#F5FAFF] mt-3 leading-relaxed">${task.question}</p>` : ''}
+              </div>
+
+              <!-- Khu vực tương tác chuyên biệt theo từng loại câu hỏi -->
+              <div id="task-interactive-body">
+                ${this.renderTaskInteractiveBody(task)}
+              </div>
+
+              <!-- Nút kiểm tra kết quả (Ẩn khi đã trả lời đúng) -->
+              ${(!this.feedbackState || this.feedbackState.status !== 'correct') ? `
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#56CCF2]/20">
+                  <button onclick="app.resetTaskInteraction(); app.render();" class="px-4 py-2.5 rounded-xl bg-[#071C32] hover:bg-[#0B3558] border border-[#56CCF2]/30 text-xs sm:text-sm font-semibold text-[#56CCF2] transition">
+                    ↺ Làm lại thao tác
+                  </button>
+                  <button onclick="app.submitCurrentTask()" class="btn-sci px-7 py-3 rounded-xl bg-gradient-to-r from-[#00D4C7] to-[#56CCF2] text-[#071C32] font-extrabold text-sm sm:text-base">
+                    ✓ KIỂM TRA KẾT QUẢ
+                  </button>
+                </div>
+              ` : ''}
+
+              <!-- Khung phản hồi thông minh -->
+              ${this.feedbackState ? this.renderFeedbackBox(task) : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderTaskInteractiveBody(task) {
+        const st = this.taskInteractionState;
+        const locked = this.feedbackState && this.feedbackState.status === 'correct';
+
+        switch (task.type) {
+          case 'multi_select_cards':
+            return `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${task.options.map(opt => {
+                  const selected = st.selectedArray.includes(opt.id);
+                  return `
+                    <button ${locked ? 'disabled' : ''} onclick="app.toggleMultiOption('${opt.id}')" class="p-4 rounded-2xl text-left border-2 transition-all flex items-center justify-between gap-3 ${selected ? 'bg-[#00D4C7]/20 border-[#00D4C7] shadow-[0_0_15px_rgba(0,212,199,0.25)]' : 'bg-[#071C32]/80 border-[#56CCF2]/25 hover:border-[#56CCF2]'}">
+                      <div>
+                        <div class="font-bold text-sm sm:text-base text-white">${opt.label}</div>
+                        <div class="text-xs text-[#56CCF2] mt-0.5">${opt.desc}</div>
+                      </div>
+                      <div class="w-6 h-6 rounded-lg flex items-center justify-center border-2 font-bold text-xs ${selected ? 'bg-[#00D4C7] border-[#00D4C7] text-[#071C32]' : 'border-[#56CCF2]/40 text-transparent'}">✓</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+          case 'single_choice':
+            return `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${task.options.map(opt => {
+                  const selected = st.selectedSingle === opt.id;
+                  return `
+                    <button ${locked ? 'disabled' : ''} onclick="app.selectSingleOption('${opt.id}')" class="p-4 rounded-2xl text-left border-2 transition-all flex items-center gap-3.5 ${selected ? 'bg-[#00D4C7]/20 border-[#00D4C7] shadow-[0_0_15px_rgba(0,212,199,0.25)]' : 'bg-[#071C32]/80 border-[#56CCF2]/25 hover:border-[#56CCF2]'}">
+                      <span class="w-9 h-9 rounded-xl flex items-center justify-center font-mono-code font-extrabold text-sm shrink-0 ${selected ? 'bg-[#00D4C7] text-[#071C32]' : 'bg-[#0B3558] text-[#56CCF2]'}">${opt.id}</span>
+                      <span class="font-semibold text-sm sm:text-base text-white">${opt.text}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+          case 'true_false':
+            return `
+              <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                ${[
+                  { id: 'true', label: 'ĐÚNG', icon: '✓' },
+                  { id: 'false', label: 'SAI', icon: '✕' }
+                ].map(opt => {
+                  const selected = st.selectedSingle === opt.id;
+                  return `
+                    <button ${locked ? 'disabled' : ''} onclick="app.selectSingleOption('${opt.id}')" class="p-5 rounded-2xl border-2 font-extrabold text-base sm:text-lg flex flex-col items-center gap-2 transition ${selected ? 'bg-[#00D4C7]/25 border-[#00D4C7] text-[#00D4C7]' : 'bg-[#071C32]/80 border-[#56CCF2]/30 text-white hover:border-[#56CCF2]'}">
+                      <span class="text-2xl">${opt.icon}</span>
+                      <span>${opt.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+          case 'fill_blank':
+            return `
+              <div class="space-y-4">
+                <div class="p-4 rounded-2xl bg-[#071C32] border border-[#56CCF2]/30 text-base sm:text-lg font-medium text-white">
+                  ${task.template}
+                </div>
+                <input ${locked ? 'disabled' : ''} type="text" value="${this.escapeHtml(st.textInput)}" oninput="app.taskInteractionState.textInput = this.value" onkeydown="if(event.key==='Enter') app.submitCurrentTask()" placeholder="${task.placeholder}" class="w-full px-4 py-3.5 rounded-xl bg-[#071C32] border-2 border-[#00D4C7]/50 focus:border-[#00D4C7] focus:outline-none text-white font-bold text-base">
+              </div>
+            `;
+
+          case 'match_pairs':
+            return `
+              <div class="grid grid-cols-2 gap-6 max-w-lg mx-auto items-center">
+                <!-- Cột trái -->
+                <div class="space-y-3">
+                  <div class="text-xs text-center font-bold text-[#56CCF2] uppercase">Mạch 1</div>
+                  ${task.leftItems.map(base => {
+                    const isPicked = st.activeLeft === base;
+                    const pairedWith = st.pairs[base];
+                    return `
+                      <button ${locked ? 'disabled' : ''} onclick="app.pickMatchLeft('${base}')" class="w-full p-3.5 rounded-xl font-mono-code font-extrabold text-lg flex items-center justify-between transition border-2 ${isPicked ? 'ring-4 ring-white border-white' : 'border-transparent'} base-badge-${base}">
+                        <span>${base}</span>
+                        <span class="text-xs px-2 py-0.5 rounded bg-black/30 text-white">${pairedWith ? `→ ${pairedWith}` : 'Chọn'}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <!-- Cột phải -->
+                <div class="space-y-3">
+                  <div class="text-xs text-center font-bold text-[#56CCF2] uppercase">Mạch bổ sung</div>
+                  ${task.rightItems.map(base => {
+                    const isUsed = Object.values(st.pairs).includes(base);
+                    return `
+                      <button ${locked ? 'disabled' : ''} onclick="app.pickMatchRight('${base}')" class="w-full p-3.5 rounded-xl font-mono-code font-extrabold text-lg flex items-center justify-between transition border-2 ${isUsed ? 'opacity-65 border-white/50' : 'border-transparent hover:scale-105'} base-badge-${base}">
+                        <span>${base}</span>
+                        <span class="text-xs px-2 py-0.5 rounded bg-black/30 text-white">${isUsed ? 'Đã nối' : 'Nối vào'}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+
+          case 'build_strand':
+            return `
+              <div class="space-y-5">
+                <!-- Sơ đồ 2 mạch DNA -->
+                <div class="p-4 rounded-2xl bg-[#071C32] border border-[#56CCF2]/30 overflow-x-auto">
+                  <div class="min-w-[420px] space-y-3">
+                    <!-- Mạch khuôn 5' -> 3' -->
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono-code font-bold text-xs text-[#FFD166] w-10">5′</span>
+                      <div class="flex-1 grid grid-cols-6 gap-2">
+                        ${task.templateStrand.map(b => `
+                          <div class="base-badge-${b} py-2.5 rounded-xl text-center font-mono-code font-extrabold text-lg shadow">${b}</div>
+                        `).join('')}
+                      </div>
+                      <span class="font-mono-code font-bold text-xs text-[#FFD166] w-10 text-right">3′</span>
+                    </div>
+                    <!-- Cầu nối hydrogen -->
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="w-10"></span>
+                      <div class="flex-1 grid grid-cols-6 gap-2 text-center text-[#00D4C7] font-mono-code text-xs">
+                        ${st.strandSlots.map(s => `<span>${s ? '⋮⋮' : '·'}</span>`).join('')}
+                      </div>
+                      <span class="w-10"></span>
+                    </div>
+                    <!-- Mạch bổ sung 3' -> 5' (6 ô trống) -->
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono-code font-bold text-xs text-[#00D4C7] w-10">3′</span>
+                      <div class="flex-1 grid grid-cols-6 gap-2">
+                        ${st.strandSlots.map((val, idx) => `
+                          <button ${locked ? 'disabled' : ''} onclick="app.clearStrandSlot(${idx})" title="Chạm để xóa ô này" class="h-12 rounded-xl font-mono-code font-extrabold text-lg flex items-center justify-center border-2 transition ${val ? `base-badge-${val}` : 'bg-[#0B3558]/60 border-dashed border-[#56CCF2]/50 text-[#56CCF2]/60'}">
+                            ${val || '?'}
+                          </button>
+                        `).join('')}
+                      </div>
+                      <span class="font-mono-code font-bold text-xs text-[#00D4C7] w-10 text-right">5′</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Khay 4 nút nucleotide để chạm chọn -->
+                <div class="flex flex-col items-center gap-2">
+                  <span class="text-xs text-[#56CCF2]">Chạm chọn nucleotide để điền vào ô trống tiếp theo (chạm vào ô đã điền để xóa):</span>
+                  <div class="flex gap-3">
+                    ${['A', 'T', 'G', 'C'].map(b => `
+                      <button ${locked ? 'disabled' : ''} onclick="app.fillNextStrandSlot('${b}')" class="btn-sci base-badge-${b} w-14 h-14 rounded-2xl font-mono-code font-extrabold text-xl shadow-lg">
+                        ${b}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+
+          case 'label_diagram':
+            return `
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- Sơ đồ DNA minh họa 2 vị trí đánh số [1] và [2] -->
+                <div class="md:col-span-6 bg-[#071C32] rounded-2xl p-4 border border-[#56CCF2]/30 flex flex-col items-center">
+                  <svg viewBox="0 0 260 220" class="w-full max-w-[260px] h-auto">
+                    <!-- Hai khung mạch ngoài -->
+                    <path d="M55,15 L55,205" stroke="#56CCF2" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M205,15 L205,205" stroke="#56CCF2" stroke-width="10" stroke-linecap="round"/>
+                    <!-- Các bậc nối base bên trong -->
+                    <line x1="60" y1="45" x2="128" y2="45" stroke="#FF9F1C" stroke-width="8"/>
+                    <line x1="132" y1="45" x2="200" y2="45" stroke="#10B981" stroke-width="8"/>
+                    <line x1="60" y1="90" x2="128" y2="90" stroke="#2563EB" stroke-width="8"/>
+                    <line x1="132" y1="90" x2="200" y2="90" stroke="#8B5CF6" stroke-width="8"/>
+                    <line x1="60" y1="135" x2="128" y2="135" stroke="#10B981" stroke-width="8"/>
+                    <line x1="132" y1="135" x2="200" y2="135" stroke="#FF9F1C" stroke-width="8"/>
+                    <line x1="60" y1="180" x2="128" y2="180" stroke="#8B5CF6" stroke-width="8"/>
+                    <line x1="132" y1="180" x2="200" y2="180" stroke="#2563EB" stroke-width="8"/>
+                    <!-- Đánh dấu Vị trí [1] -->
+                    <circle cx="32" cy="70" r="16" fill="#FFD166"/>
+                    <text x="32" y="75" text-anchor="middle" fill="#071C32" font-weight="bold" font-size="14">1</text>
+                    <line x1="48" y1="70" x2="55" y2="70" stroke="#FFD166" stroke-width="2"/>
+                    <!-- Đánh dấu Vị trí [2] -->
+                    <circle cx="130" cy="112" r="16" fill="#00D4C7"/>
+                    <text x="130" y="117" text-anchor="middle" fill="#071C32" font-weight="bold" font-size="14">2</text>
+                  </svg>
+                </div>
+
+                <!-- Khu vực chọn nhãn -->
+                <div class="md:col-span-6 space-y-4">
+                  <div class="text-xs text-[#56CCF2]">Bước 1: Chọn một nhãn bên dưới, sau đó chạm vào ô Vị trí [1] hoặc [2]:</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${task.labels.map(lbl => {
+                      const active = st.activeDiagramLabel === lbl.id;
+                      return `
+                        <button ${locked ? 'disabled' : ''} onclick="app.taskInteractionState.activeDiagramLabel='${lbl.id}'; app.render();" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition ${active ? 'bg-[#FFD166] text-[#071C32] border-white' : 'bg-[#0B3558] text-white border-[#56CCF2]/40'}">
+                          🏷️ ${lbl.text}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="space-y-3 pt-2">
+                    ${[
+                      { key: 'slot1', num: '1', desc: 'Hai dải khung mạch phía ngoài' },
+                      { key: 'slot2', num: '2', desc: 'Các bậc nối phía trong' }
+                    ].map(slot => {
+                      const assignedId = st.diagramSlots[slot.key];
+                      const assignedObj = task.labels.find(l => l.id === assignedId);
+                      return `
+                        <button ${locked ? 'disabled' : ''} onclick="app.assignDiagramSlot('${slot.key}')" class="w-full p-3.5 rounded-xl border-2 border-dashed text-left flex items-center justify-between transition ${assignedObj ? 'bg-[#00D4C7]/20 border-[#00D4C7]' : 'bg-[#071C32] border-[#56CCF2]/50 hover:border-[#FFD166]'}">
+                          <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${slot.num === '1' ? 'bg-[#FFD166] text-[#071C32]' : 'bg-[#00D4C7] text-[#071C32]'}">${slot.num}</span>
+                            <span class="text-xs text-[#56CCF2]">${slot.desc}</span>
+                          </div>
+                          <span class="font-bold text-xs sm:text-sm text-white">${assignedObj ? assignedObj.text : '[Chạm để gắn nhãn]'}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+
+          case 'numeric_keypad':
+            return `
+              <div class="max-w-sm mx-auto bg-[#071C32] border-2 border-[#00D4C7]/40 rounded-2xl p-4 space-y-3">
+                <div class="text-[11px] font-mono-code text-[#00D4C7] uppercase flex justify-between">
+                  <span>MÁY TÍNH KHOA HỌC DNA</span>
+                  <span>Đơn vị: ${task.unit}</span>
+                </div>
+                <div class="bg-[#0B3558] border border-[#56CCF2]/40 rounded-xl px-4 py-3 text-right font-mono-code text-2xl font-extrabold text-[#FFD166] tracking-wider min-h-[54px]">
+                  ${st.textInput || '0'}
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map(key => `
+                    <button ${locked ? 'disabled' : ''} onclick="app.pressKeypad('${key}')" class="py-3 rounded-xl font-mono-code font-extrabold text-lg transition ${key === 'C' ? 'bg-red-500/20 text-red-300 border border-red-500/40' : key === '⌫' ? 'bg-[#FFD166]/20 text-[#FFD166] border border-[#FFD166]/40' : 'bg-[#0B3558] hover:bg-[#00D4C7]/25 text-white border border-[#56CCF2]/25'}">
+                      ${key}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+
+          case 'final_cipher':
+            return `
+              <div class="space-y-4">
+                <div class="p-4 rounded-2xl bg-[#071C32] border border-[#FFD166]/40 text-center">
+                  <div class="text-xs text-[#56CCF2] uppercase mb-1">Mạch khuôn tín hiệu gốc</div>
+                  <div class="font-mono-code text-lg sm:text-2xl font-extrabold text-[#FFD166] tracking-widest">${task.templateStrand}</div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#00D4C7] uppercase mb-1.5">Nhập trình tự mạch bổ sung (3′ → 5′):</label>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono-code font-bold text-[#00D4C7]">3′ –</span>
+                    <input ${locked ? 'disabled' : ''} type="text" value="${this.escapeHtml(st.textInput)}" oninput="app.taskInteractionState.textInput = this.value.toUpperCase()" onkeydown="if(event.key==='Enter') app.submitCurrentTask()" placeholder="VD: TCAGGCAT" class="flex-1 px-4 py-3 rounded-xl bg-[#071C32] border-2 border-[#00D4C7] font-mono-code font-extrabold text-lg sm:text-xl text-white tracking-widest uppercase focus:outline-none">
+                    <span class="font-mono-code font-bold text-[#00D4C7]">– 5′</span>
+                  </div>
+                </div>
+              </div>
+            `;
+        }
+      }
+
+      /* --- KHUNG PHẢN HỒI THÔNG MINH & MINH HỌA SAU KHI TRẢ LỜI --- */
+      renderFeedbackBox(task) {
+        const fb = this.feedbackState;
+        if (fb.status === 'correct') {
+          return `
+            <div class="p-5 rounded-2xl bg-emerald-950/75 border-2 border-[#00D4C7] space-y-3 animate-fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-[#00D4C7] font-extrabold text-base sm:text-lg">
+                  <span>✨ ${fb.message}</span>
+                </div>
+                ${fb.xpEarned > 0 
+                  ? `<span class="px-3 py-1 rounded-full bg-[#FFD166] text-[#071C32] font-mono-code font-extrabold text-xs">+${fb.xpEarned} XP (Lần đầu)</span>` 
+                  : `<span class="px-3 py-1 rounded-full bg-[#56CCF2]/20 text-[#56CCF2] font-semibold text-xs">Đã ghi nhận hoàn thành</span>`
+                }
+              </div>
+              <p class="text-sm text-[#F5FAFF] leading-relaxed whitespace-pre-line"><strong>Giải thích khoa học:</strong> ${fb.explanation}</p>
+              ${fb.visualSuccess ? this.renderVisualSuccessIllustration(fb.visualSuccess) : ''}
+              <div class="pt-2 text-right">
+                <button onclick="app.nextTaskOrFinish()" class="btn-sci px-6 py-3 rounded-xl bg-[#00D4C7] text-[#071C32] font-extrabold text-sm sm:text-base">
+                  ${this.activeTaskIndex < this.taskQueue.length - 1 ? 'NHIỆM VỤ TIẾP THEO →' : 'HOÀN THÀNH TRẠM →'}
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="p-5 rounded-2xl bg-amber-950/65 border-2 border-orange-400/80 space-y-2.5">
+              <div class="font-extrabold text-orange-300 text-base">💡 ${fb.message}</div>
+              <p class="text-sm text-[#F5FAFF]/90"><strong>Gợi ý định hướng:</strong> ${fb.hint}</p>
+              ${fb.showFullSolution ? `
+                <div class="p-3 rounded-xl bg-[#071C32]/85 border border-orange-400/40 text-xs sm:text-sm text-[#FFD166] whitespace-pre-line">
+                  <strong>Kiến thức bổ trợ:</strong> ${fb.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+
+      /* Minh họa trực quan sau khi trả lời đúng các câu trọng tâm */
+      renderVisualSuccessIllustration(type) {
+        if (type === 'nucleotide_diagram') {
+          return `
+            <div class="bg-[#071C32]/90 rounded-xl p-3 border border-[#00D4C7]/30 flex flex-col items-center">
+              <div class="text-xs text-[#00D4C7] font-bold mb-1">Sơ đồ cấu trúc một Nucleotide hoàn chỉnh</div>
+              <svg viewBox="0 0 340 120" class="w-full max-w-[320px] h-auto">
+                <circle cx="55" cy="45" r="24" fill="#FFD166"/>
+                <text x="55" y="49" text-anchor="middle" fill="#071C32" font-size="11" font-weight="bold">Phosphate</text>
+                <line x1="79" y1="52" x2="125" y2="68" stroke="#56CCF2" stroke-width="3"/>
+                <polygon points="165,42 200,68 186,105 144,105 130,68" fill="#00D4C7"/>
+                <text x="165" y="76" text-anchor="middle" fill="#071C32" font-size="10" font-weight="bold">Đường</text>
+                <text x="165" y="88" text-anchor="middle" fill="#071C32" font-size="9" font-weight="bold">Deoxyribose</text>
+                <line x1="200" y1="68" x2="245" y2="52" stroke="#56CCF2" stroke-width="3"/>
+                <rect x="245" y="30" width="76" height="40" rx="8" fill="#FF9F1C"/>
+                <text x="283" y="54" text-anchor="middle" fill="#071C32" font-size="11" font-weight="bold">Base (A,T,G,C)</text>
+              </svg>
+            </div>
+          `;
+        }
+        if (type === 'hydrogen_bonds') {
+          return `
+            <div class="bg-[#071C32]/90 rounded-xl p-3 border border-[#00D4C7]/30 flex justify-around items-center text-xs font-mono-code">
+              <div class="flex items-center gap-2">
+                <span class="base-badge-A px-3 py-1 rounded font-bold">A</span>
+                <span class="text-[#FFD166] tracking-widest">══ (2 lk H) ══</span>
+                <span class="base-badge-T px-3 py-1 rounded font-bold">T</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="base-badge-G px-3 py-1 rounded font-bold">G</span>
+                <span class="text-[#00D4C7] tracking-widest">≡≡ (3 lk H) ≡≡</span>
+                <span class="base-badge-C px-3 py-1 rounded font-bold">C</span>
+              </div>
+            </div>
+          `;
+        }
+        if (type === 'antiparallel_arrows') {
+          return `
+            <div class="bg-[#071C32]/90 rounded-xl p-3 border border-[#00D4C7]/30 flex flex-col items-center gap-1.5 font-mono-code text-xs">
+              <div class="text-[#FFD166]">Mạch 1: 5′ ━━━━━━━━━━━━━━▶ 3′</div>
+              <div class="text-[#00D4C7]">Mạch 2: 3′ ◀━━━━━━━━━━━━━━ 5′</div>
+            </div>
+          `;
+        }
+        if (type === 'ai_fix_comparison') {
+          return `
+            <div class="grid grid-cols-2 gap-2 bg-[#071C32]/90 rounded-xl p-3 border border-[#00D4C7]/30 text-xs">
+              <div class="p-2 rounded bg-red-500/15 border border-red-400/40">
+                <div class="font-bold text-red-300">✕ Bản vẽ AI lỗi</div>
+                <div class="text-white/80 mt-0.5">Base hướng ra ngoài, khung đường-phosphate ở trong.</div>
+              </div>
+              <div class="p-2 rounded bg-emerald-500/15 border border-emerald-400/40">
+                <div class="font-bold text-emerald-300">✓ Đã hiệu chỉnh chuẩn</div>
+                <div class="text-white/80 mt-0.5">Khung đường-phosphate ở ngoài, các cặp base hướng vào trong.</div>
+              </div>
+            </div>
+          `;
+        }
+        return '';
+      }
+
+      /* --- MÀN HÌNH HOÀN THÀNH TRẠM --- */
+      renderStationClearScreen() {
+        const st = GAME_DATA.stations.find(s => s.id === this.activeStationId);
+        return `
+          <div class="max-w-xl mx-auto w-full text-center">
+            <div class="glass-panel-glow rounded-3xl p-8 space-y-5">
+              <div class="inline-block px-4 py-1 rounded-full bg-[#00D4C7]/20 text-[#00D4C7] text-xs font-bold uppercase">
+                HOÀN THÀNH TRẠM 0${st.id}
+              </div>
+              <div class="w-24 h-24 rounded-3xl bg-[#FFD166]/20 border-2 border-[#FFD166] text-[#FFD166] flex items-center justify-center mx-auto animate-pulse-glow">
+                ${this.getBadgeSVG(st.badgeIcon, 'w-12 h-12')}
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Nhận Huy Hiệu: ${st.badge}</h2>
+              <div class="p-3 rounded-xl bg-[#071C32] border border-[#00D4C7]/40 font-mono-code text-xs sm:text-sm text-[#00D4C7]">
+                🔓 Đã thu thập: ${st.cipherFragment}
+              </div>
+              <p class="text-sm text-[#F5FAFF]/85">
+                Một phần cấu trúc DNA của Bảo tàng Di truyền đã sáng trở lại. Hãy tiếp tục chinh phục trạm kế tiếp!
+              </p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="app.navigate('map')" class="btn-sci px-6 py-3 rounded-xl bg-[#0B3558] border border-[#56CCF2]/40 text-white font-bold text-sm">
+                  🗺️ Về Bản Đồ
+                </button>
+                ${st.id < 5 ? `
+                  <button onclick="app.enterStation(${st.id + 1})" class="btn-sci px-6 py-3 rounded-xl bg-gradient-to-r from-[#00D4C7] to-[#56CCF2] text-[#071C32] font-extrabold text-sm">
+                    MỞ TRẠM 0${st.id + 1} →
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* --- MÀN HÌNH 4: TỔNG KẾT HÀNH TRÌNH --- */
+      renderSummaryScreen() {
+        const rank = this.getRankTitle(this.state.xp);
+        const firstTryCount = this.state.firstTryCorrect.length;
+        const fixedCount = this.state.completedTasks.length - firstTryCount;
+
+        return `
+          <div class="max-w-5xl mx-auto w-full space-y-6">
+            <div class="glass-panel-glow rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+              <div class="text-center max-w-2xl mx-auto space-y-3 mb-8">
+                <div class="inline-block px-4 py-1 rounded-full bg-[#FFD166]/20 border border-[#FFD166] text-[#FFD166] text-xs font-extrabold uppercase tracking-wider">
+                  KHÔI PHỤC THÀNH CÔNG KHO DỮ LIỆU SỰ SỐNG!
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#00D4C7] via-white to-[#FFD166]">
+                  CHÚC MỪNG NHÀ NGHIÊN CỨU!
+                </h1>
+                <p class="text-sm text-[#F5FAFF]/90 leading-relaxed">
+                  “Em đã hoàn thành hành trình truy tìm mật mã sự sống. Bằng kiến thức, sự kiên trì và tinh thần khám phá, em đã góp phần khôi phục thành công Bảo tàng Di truyền!”
+                </p>
+              </div>
+
+              <!-- Bảng thông số thực tế -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                <div class="p-4 rounded-2xl bg-[#071C32]/85 border border-[#FFD166]/40 text-center">
+                  <div class="text-xs text-[#56CCF2]">Tổng điểm XP</div>
+                  <div class="text-2xl sm:text-3xl font-mono-code font-extrabold text-[#FFD166] mt-1">${this.state.xp} / 100</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#071C32]/85 border border-[#00D4C7]/40 text-center">
+                  <div class="text-xs text-[#56CCF2]">Danh hiệu đạt được</div>
+                  <div class="text-sm sm:text-base font-extrabold text-[#00D4C7] mt-1.5">${rank}</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#071C32]/85 border border-[#56CCF2]/30 text-center">
+                  <div class="text-xs text-[#56CCF2]">Đúng ngay lần đầu</div>
+                  <div class="text-xl sm:text-2xl font-mono-code font-extrabold text-emerald-400 mt-1">${firstTryCount} / 20</div>
+                  <div class="text-[11px] text-white/60">Sửa đúng: ${fixedCount} câu</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#071C32]/85 border border-[#56CCF2]/30 text-center">
+                  <div class="text-xs text-[#56CCF2]">Thời gian thực hiện</div>
+                  <div class="text-xl sm:text-2xl font-mono-code font-extrabold text-white mt-1">${this.formatTime(this.state.elapsedSeconds)}</div>
+                  <div class="text-[11px] text-white/60">${this.state.completedDate || new Date().toLocaleDateString('vi-VN')}</div>
+                </div>
+              </div>
+
+              <!-- Biểu đồ kết quả 5 trạm & Gợi ý ôn tập -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <div class="lg:col-span-7 bg-[#071C32]/75 rounded-2xl p-5 border border-[#56CCF2]/25">
+                  <h3 class="text-sm font-bold text-[#00D4C7] uppercase mb-4">📊 Biểu đồ điểm XP theo từng trạm</h3>
+                  <div class="space-y-3">
+                    ${GAME_DATA.stations.map(st => {
+                      const stTasks = GAME_DATA.tasks.filter(t => t.stationId === st.id);
+                      const stXP = stTasks.filter(t => this.state.firstTryCorrect.includes(t.id)).length * 5;
+                      return `
+                        <div>
+                          <div class="flex justify-between text-xs mb-1">
+                            <span class="font-semibold text-white">Trạm ${st.id}: ${st.title}</span>
+                            <span class="font-mono-code font-bold text-[#FFD166]">${stXP}/20 XP</span>
+                          </div>
+                          <div class="w-full bg-[#0B3558] h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-[#00D4C7] to-[#FFD166] h-full rounded-full" style="width: ${(stXP / 20) * 100}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-[#071C32]/75 rounded-2xl p-5 border border-[#56CCF2]/25 flex flex-col justify-between">
+                  <div>
+                    <h3 class="text-sm font-bold text-[#FFD166] uppercase mb-2">📌 Nội dung cần củng cố</h3>
+                    ${this.state.wrongHistory.length === 0 
+                      ? `<p class="text-xs sm:text-sm text-emerald-300">Tuyệt vời! Em đã trả lời chính xác tuyệt đối cả 20 nhiệm vụ ngay trong lần thử đầu tiên!</p>`
+                      : `<ul class="text-xs text-[#F5FAFF]/85 space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                          ${this.state.wrongHistory.map(id => {
+                            const t = GAME_DATA.tasks.find(item => item.id === id);
+                            return t ? `<li class="p-2 rounded-lg bg-[#0B3558]/60 border border-orange-400/30">• ${t.title}</li>` : '';
+                          }).join('')}
+                        </ul>`
+                    }
+                  </div>
+                  <div class="mt-4 p-3 rounded-xl bg-[#00D4C7]/10 border border-[#00D4C7]/30 text-xs text-[#00D4C7]">
+                    “Tri thức là chìa khóa mở ra những bí ẩn của sự sống. Mỗi lần khám phá, mỗi lần sửa sai và mỗi ý tưởng sáng tạo đều đưa em tiến gần hơn đến thế giới khoa học kì diệu. Hãy tiếp tục hành trình của mình, nhà nghiên cứu trẻ!”
+                  </div>
+                </div>
+              </div>
+
+              <!-- Các nút hành động cuối khóa -->
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="app.openModal('certificate-modal')" class="btn-sci px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#FFD166] to-[#FF9F1C] text-[#071C32] font-extrabold text-sm sm:text-base shadow-lg">
+                  🏅 NHẬN CHỨNG NHẬN
+                </button>
+                <button onclick="app.exportResultsCSV()" class="btn-sci px-5 py-3 rounded-xl bg-[#00D4C7] text-[#071C32] font-bold text-xs sm:text-sm">
+                  📥 Tải kết quả (CSV)
+                </button>
+                <button onclick="app.exportResultsJSON()" class="btn-sci px-5 py-3 rounded-xl bg-[#0B3558] border border-[#56CCF2]/40 text-white font-bold text-xs sm:text-sm">
+                  📄 Xuất minh chứng (JSON)
+                </button>
+                <button onclick="app.startWrongReviewMode()" class="btn-sci px-5 py-3 rounded-xl bg-[#0B3558] border border-orange-400/50 text-orange-300 font-bold text-xs sm:text-sm">
+                  🎯 Luyện lại câu sai
+                </button>
+                <button onclick="app.openModal('notebook-modal')" class="btn-sci px-5 py-3 rounded-xl bg-[#0B3558] border border-[#00D4C7]/40 text-[#00D4C7] font-bold text-xs sm:text-sm">
+                  📘 Ôn tập kiến thức
+                </button>
+                <button onclick="app.confirmResetData()" class="px-4 py-3 rounded-xl bg-[#071C32] border border-slate-600 text-slate-300 hover:text-white font-semibold text-xs sm:text-sm">
+                  🔄 Chơi lại
+                </button>
+                <button onclick="app.navigate('home')" class="px-4 py-3 rounded-xl bg-[#071C32] border border-slate-600 text-slate-300 hover:text-white font-semibold text-xs sm:text-sm">
+                  🏠 Trang chủ
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* --- RENDER SỔ TAY KIẾN THỨC --- */
+      renderNotebook() {
+        const grid = document.getElementById('notebook-cards-grid');
+        grid.innerHTML = GAME_DATA.notebookCards.map(card => {
+          const status = this.state.notebookStatus[card.id] || '';
+          return `
+            <div class="flip-card h-64 cursor-pointer" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <!-- Mặt trước -->
+                <div class="flip-card-front glass-panel p-4 flex flex-col justify-between border-2 ${status === 'mastered' ? 'border-emerald-400/60' : status === 'review' ? 'border-orange-400/60' : 'border-[#56CCF2]/30'}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#00D4C7]">${card.title}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#071C32] text-[#56CCF2]">Chạm lật ↻</span>
+                  </div>
+                  <p class="text-sm font-bold text-white text-center my-auto px-1">${card.front}</p>
+                  <div class="text-center text-[11px] text-[#FFD166]">
+                    ${status === 'mastered' ? '✓ Em đã nhớ' : status === 'review' ? '⚠️ Em cần ôn lại' : 'Chưa đánh dấu'}
+                  </div>
+                </div>
+                <!-- Mặt sau -->
+                <div class="flip-card-back bg-[#071C32] border-2 border-[#00D4C7] p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-[#FFD166] mb-1.5">${card.title}</div>
+                    <p class="text-xs text-[#F5FAFF] leading-relaxed">${card.back}</p>
+                  </div>
+                  <div class="flex gap-1.5 pt-2 border-t border-[#56CCF2]/20" onclick="event.stopPropagation()">
+                    <button onclick="app.markNotebookCard(${card.id}, 'mastered')" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition ${status === 'mastered' ? 'bg-emerald-500 text-[#071C32]' : 'bg-emerald-500/20 text-emerald-300'}">✓ Đã nhớ</button>
+                    <button onclick="app.markNotebookCard(${card.id}, 'review')" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition ${status === 'review' ? 'bg-orange-400 text-[#071C32]' : 'bg-orange-400/20 text-orange-300'}">↻ Ôn lại</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      markNotebookCard(cardId, status) {
+        this.sound.click();
+        this.state.notebookStatus[cardId] = status;
+        this.saveState();
+        this.renderNotebook();
+      }
+
+      /**
+       * =========================================================================
+       * 7. CÁC HÀM HỖ TRỢ TƯƠNG TÁC CÂU HỎI
+       * =========================================================================
+       */
+      toggleMultiOption(id) {
+        this.sound.click();
+        const arr = this.taskInteractionState.selectedArray;
+        const idx = arr.indexOf(id);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(id);
+        this.render();
+      }
+
+      selectSingleOption(id) {
+        this.sound.click();
+        this.taskInteractionState.selectedSingle = id;
+        this.render();
+      }
+
+      pickMatchLeft(base) {
+        this.sound.click();
+        this.taskInteractionState.activeLeft = base;
+        this.render();
+      }
+
+      pickMatchRight(base) {
+        this.sound.click();
+        const left = this.taskInteractionState.activeLeft;
+        if (!left) {
+          this.showToast("Hãy chạm chọn một base ở cột Mạch 1 bên trái trước nhé!", "warn");
+          return;
+        }
+        // Xóa nếu base bên phải đã được nối với base khác
+        for (const k in this.taskInteractionState.pairs) {
+          if (this.taskInteractionState.pairs[k] === base) delete this.taskInteractionState.pairs[k];
+        }
+        this.taskInteractionState.pairs[left] = base;
+        this.taskInteractionState.activeLeft = null;
+        this.render();
+      }
+
+      fillNextStrandSlot(base) {
+        this.sound.click();
+        const slots = this.taskInteractionState.strandSlots;
+        const emptyIdx = slots.indexOf(null);
+        if (emptyIdx >= 0) {
+          slots[emptyIdx] = base;
+          this.render();
+        } else {
+          this.showToast("Các ô đã được điền đủ. Chạm vào ô muốn sửa hoặc bấm Kiểm tra kết quả!", "info");
+        }
+      }
+
+      clearStrandSlot(idx) {
+        this.sound.click();
+        this.taskInteractionState.strandSlots[idx] = null;
+        this.render();
+      }
+
+      assignDiagramSlot(slotKey) {
+        this.sound.click();
+        const activeLabel = this.taskInteractionState.activeDiagramLabel;
+        if (!activeLabel) {
+          this.showToast("Hãy chạm chọn một nhãn ở phía trên trước khi gắn vào vị trí!", "warn");
+          return;
+        }
+        this.taskInteractionState.diagramSlots[slotKey] = activeLabel;
+        this.taskInteractionState.activeDiagramLabel = null;
+        this.render();
+      }
+
+      pressKeypad(key) {
+        this.sound.click();
+        let val = this.taskInteractionState.textInput;
+        if (key === 'C') val = '';
+        else if (key === '⌫') val = val.slice(0, -1);
+        else if (val.length < 8) val += String(key);
+        this.taskInteractionState.textInput = val;
+        this.render();
+      }
+
+      /**
+       * =========================================================================
+       * 8. XUẤT CHỨNG NHẬN PNG & BÁO CÁO MINH CHỨNG CSV / JSON
+       * =========================================================================
+       */
+      populateCertificate() {
+        document.getElementById('cert-student-name').textContent = this.state.studentName || 'Nhà nghiên cứu trẻ';
+        document.getElementById('cert-student-class').textContent = `Lớp: ${this.state.studentClass || '9'}`;
+        document.getElementById('cert-xp').textContent = `${this.state.xp} / 100 XP`;
+        document.getElementById('cert-stations').textContent = `${this.state.earnedBadges.length} / 5 Trạm`;
+        document.getElementById('cert-rank').textContent = this.getRankTitle(this.state.xp);
+        document.getElementById('cert-date').textContent = `Ngày hoàn thành: ${this.state.completedDate || new Date().toLocaleDateString('vi-VN')}`;
+      }
+
+      downloadCertificatePNG() {
+        this.sound.success();
+        const canvas = document.getElementById('cert-export-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // Nền gradient xanh navy
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#071C32');
+        grad.addColorStop(0.5, '#0B3558');
+        grad.addColorStop(1, '#071C32');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Khung viền vàng ánh kim & xanh ngọc
+        ctx.strokeStyle = '#FFD166';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = '#00D4C7';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#00D4C7';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('STEM LAB • KHOA HỌC TỰ NHIÊN 9 • TRƯỜNG THCS LAI UYÊN', W / 2, 105);
+
+        ctx.fillStyle = '#FFD166';
+        ctx.font = 'bold 52px sans-serif';
+        ctx.fillText('GIẤY CHỨNG NHẬN HOÀN THÀNH', W / 2, 175);
+
+        ctx.fillStyle = '#56CCF2';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('DNA QUEST – TRUY TÌM MẬT MÃ SỰ SỐNG', W / 2, 220);
+
+        ctx.fillStyle = '#F5FAFF';
+        ctx.font = '22px sans-serif';
+        ctx.fillText('Trân trọng chứng nhận nhà nghiên cứu trẻ:', W / 2, 290);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 54px sans-serif';
+        ctx.fillText(this.state.studentName || 'Nhà nghiên cứu trẻ', W / 2, 360);
+
+        ctx.fillStyle = '#00D4C7';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(`Lớp: ${this.state.studentClass || '9'}`, W / 2, 405);
+
+        ctx.fillStyle = '#F5FAFF';
+        ctx.font = '20px sans-serif';
+        ctx.fillText('Đã xuất sắc hoàn thành hành trình khám phá, củng cố và vận dụng kiến thức', W / 2, 465);
+        ctx.fillText('về cấu trúc, nguyên tắc bổ sung và giải mã thông tin di truyền của phân tử DNA.', W / 2, 495);
+
+        // Hộp chỉ số thực tế
+        ctx.fillStyle = 'rgba(7, 28, 50, 0.85)';
+        ctx.fillRect(160, 535, W - 320, 120);
+        ctx.strokeStyle = '#56CCF2';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(160, 535, W - 320, 120);
+
+        ctx.fillStyle = '#56CCF2';
+        ctx.font = '18px sans-serif';
+        ctx.fillText('ĐIỂM THÀNH TÍCH', 320, 575);
+        ctx.fillText('TRẠM VƯỢT QUA', 600, 575);
+        ctx.fillText('DANH HIỆU', 880, 575);
+
+        ctx.fillStyle = '#FFD166';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`${this.state.xp} / 100 XP`, 320, 622);
+        ctx.fillStyle = '#00D4C7';
+        ctx.fillText(`${this.state.earnedBadges.length} / 5 Trạm`, 600, 622);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(this.getRankTitle(this.state.xp), 880, 620);
+
+        // Chữ ký & đơn vị
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#FFD166';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('TRƯỜNG THCS LAI UYÊN', 90, 745);
+        ctx.fillStyle = '#56CCF2';
+        ctx.font = '18px sans-serif';
+        ctx.fillText('Chủ đề STEM: Kiến tạo DNA xanh', 90, 775);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#56CCF2';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`Ngày hoàn thành: ${this.state.completedDate || new Date().toLocaleDateString('vi-VN')}`, W - 90, 745);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('Giáo viên thiết kế: Nguyễn Thị Hằng', W - 90, 775);
+
+        const link = document.createElement('a');
+        link.download = `Chung_Nhan_DNA_Quest_${(this.state.studentName || 'HocSinh').replace(/\s+/g, '_')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        this.showToast("Đã tải Giấy chứng nhận PNG thành công!", "success");
+      }
+
+      exportResultsCSV() {
+        const bom = "\uFEFF";
+        const rows = [
+          ["Họ và tên / Mã HS", "Lớp", "Điểm XP", "Trạm hoàn thành", "Nhiệm vụ hoàn thành", "Đúng lần đầu", "Thời gian (giây)", "Danh hiệu", "Ngày hoàn thành"],
+          [
+            this.state.studentName,
+            this.state.studentClass,
+            `${this.state.xp}/100`,
+            `${this.state.earnedBadges.length}/5`,
+            `${this.state.completedTasks.length}/20`,
+            `${this.state.firstTryCorrect.length}/20`,
+            this.state.elapsedSeconds,
+            this.getRankTitle(this.state.xp),
+            this.state.completedDate || new Date().toLocaleDateString('vi-VN')
+          ]
+        ];
+        const csvContent = bom + rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+        this.triggerDownload(csvContent, `KetQua_DNA_Quest_${this.state.studentName || 'HS'}.csv`, 'text/csv;charset=utf-8;');
+        this.showToast("Đã tải tệp báo cáo kết quả CSV!", "success");
+      }
+
+      exportResultsJSON() {
+        const payload = {
+          game: "DNA QUEST – TRUY TÌM MẬT MÃ SỰ SỐNG",
+          school: "Trường THCS Lai Uyên",
+          teacher: "Nguyễn Thị Hằng",
+          student: { name: this.state.studentName, class: this.state.studentClass },
+          metrics: {
+            xp: this.state.xp,
+            maxXp: 100,
+            rank: this.getRankTitle(this.state.xp),
+            completedStations: this.state.earnedBadges.length,
+            completedTasks: this.state.completedTasks.length,
+            firstTryCorrect: this.state.firstTryCorrect.length,
+            wrongHistoryIds: this.state.wrongHistory,
+            elapsedSeconds: this.state.elapsedSeconds,
+            completedDate: this.state.completedDate
+          }
+        };
+        this.triggerDownload(JSON.stringify(payload, null, 2), `MinhChung_DNA_Quest_${this.state.studentName || 'HS'}.json`, 'application/json');
+        this.showToast("Đã xuất tệp minh chứng JSON!", "success");
+      }
+
+      triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      /**
+       * =========================================================================
+       * 9. ĐỒ HỌA SVG & HIỆU ỨNG CANVAS PHÒNG THÍ NGHIỆM
+       * =========================================================================
+       */
+      renderSVGHelix(restoredSegments = 5) {
+        const basePairs = [
+          ['#FF9F1C', '#10B981'],
+          ['#2563EB', '#8B5CF6'],
+          ['#10B981', '#FF9F1C'],
+          ['#8B5CF6', '#2563EB'],
+          ['#FF9F1C', '#10B981']
+        ];
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full">
+            <defs>
+              <linearGradient id="strandGrad1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00D4C7"/>
+                <stop offset="100%" stop-color="#56CCF2"/>
+              </linearGradient>
+              <linearGradient id="strandGrad2" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFD166"/>
+                <stop offset="100%" stop-color="#00D4C7"/>
+              </linearGradient>
+            </defs>
+            ${basePairs.map((colors, idx) => {
+              const y = 30 + idx * 35;
+              const active = idx < restoredSegments;
+              const offset = Math.sin(idx * 1.1) * 32;
+              const x1 = 100 - 42 + offset * 0.4;
+              const x2 = 100 + 42 - offset * 0.4;
+              return `
+                <g opacity="${active ? '1' : '0.2'}">
+                  <line x1="${x1}" y1="${y}" x2="100" y2="${y}" stroke="${colors[0]}" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="100" y1="${y}" x2="${x2}" y2="${y}" stroke="${colors[1]}" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="${x1}" cy="${y}" r="6" fill="url(#strandGrad1)"/>
+                  <circle cx="${x2}" cy="${y}" r="6" fill="url(#strandGrad2)"/>
+                </g>
+              `;
+            }).join('')}
+            <path d="M58,20 Q135,65 65,100 T135,180" fill="none" stroke="url(#strandGrad1)" stroke-width="4" opacity="0.85"/>
+            <path d="M142,20 Q65,65 135,100 T65,180" fill="none" stroke="url(#strandGrad2)" stroke-width="4" opacity="0.85"/>
+          </svg>
+        `;
+      }
+
+      getBadgeSVG(type, cls = 'w-6 h-6') {
+        const icons = {
+          microscope: `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>`,
+          puzzle: `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>`,
+          dna: `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3c0 5 8 5 8 10s-8 5-8 10M16 3c0 5-8 5-8 10s8 5 8 10M9 7h6M9 17h6"/></svg>`,
+          calculator: `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>`,
+          trophy: `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`
+        };
+        return icons[type] || icons.dna;
+      }
+
+      escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+      }
+
+      initBackgroundCanvas() {
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 38; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.2 + 0.8,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            color: i % 2 === 0 ? '#00D4C7' : '#56CCF2'
+          });
+        }
+
+        const animate = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (!this.state.reduceMotion) {
+            particles.forEach((p, idx) => {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+              if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = p.color;
+              ctx.fill();
+
+              // Nối các hạt gần nhau
+              for (let j = idx + 1; j < particles.length; j++) {
+                const p2 = particles[j];
+                const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                if (dist < 130) {
+                  ctx.beginPath();
+                  ctx.moveTo(p.x, p.y);
+                  ctx.lineTo(p2.x, p2.y);
+                  ctx.strokeStyle = `rgba(86, 204, 242, ${(1 - dist / 130) * 0.16})`;
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+                }
+              }
+            });
+          }
+          requestAnimationFrame(animate);
+        };
+        window.onload = () => animate();
+        animate();
+      }
+    }
+
+    // Khởi chạy ứng dụng toàn cục
+    const app = new DNAQuestApp();
+  </script>
+</body>
+</html>
